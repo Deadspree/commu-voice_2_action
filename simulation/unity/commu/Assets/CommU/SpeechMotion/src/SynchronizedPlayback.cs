@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using CommU.Hardware;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -14,6 +15,10 @@ public sealed class SynchronizedPlayback : IDisposable
     private readonly FacialPreview facial;
     private readonly AudioSource speech;
     private readonly Action<string> setStatus;
+    private readonly HardwareBodyPlayback hardware;
+    private readonly Func<BodyMotionPlan> buildHardwarePlan;
+    private BodyMotionPlan hardwarePlan;
+    private string reportedHardwareError;
     private Coroutine transition;
     private double startDsp;
     private float startOffset;
@@ -25,12 +30,16 @@ public sealed class SynchronizedPlayback : IDisposable
     public string Error { get; private set; }
 
     public SynchronizedPlayback(MonoBehaviour host, DirectIkComparison preview,
-                                FacialPreview facial, Action<string> setStatus)
+                                FacialPreview facial, Action<string> setStatus,
+                                HardwareBodyPlayback hardware = null,
+                                Func<BodyMotionPlan> buildHardwarePlan = null)
     {
         this.host = host;
         this.preview = preview;
         this.facial = facial;
         this.setStatus = setStatus;
+        this.hardware = hardware;
+        this.buildHardwarePlan = buildHardwarePlan;
         speech = host.gameObject.AddComponent<AudioSource>();
         speech.playOnAwake = false;
         speech.spatialBlend = 0;
@@ -62,15 +71,26 @@ public sealed class SynchronizedPlayback : IDisposable
 
     public void Tick()
     {
+        hardware?.Tick(AudioSettings.dspTime);
+        if (hardware?.Error != null && hardware.Error != reportedHardwareError)
+        {
+            reportedHardwareError = hardware.Error;
+            Pause();
+            setStatus(reportedHardwareError);
+            return;
+        }
         if (!IsPlaying)
             return;
         Position = Mathf.Clamp(startOffset + (float)(AudioSettings.dspTime - startDsp), startOffset,
                                preview.Duration);
         preview.SetFrame(Mathf.RoundToInt(Position * preview.Clip.hz));
+        if (hardware?.Enabled == true && hardwarePlan != null)
+            preview.RobotRig.controller.ApplyExternalPose(hardwarePlan.UnityPose(Position));
         facial.Synchronize(Position);
         if (Position < preview.Duration)
             return;
         speech.Stop();
+        hardware?.Pause();
         facial.Pause();
         facial.Seek(Position);
         IsPlaying = false;
@@ -81,10 +101,34 @@ public sealed class SynchronizedPlayback : IDisposable
     {
         if (!HasAudio)
             return;
+        if (IsPlaying || IsPreparing)
+            return;
+        if (hardware?.Enabled == true)
+        {
+            BeginTransition();
+            return;
+        }
+        StartTimeline();
+    }
+
+    private void StartTimeline()
+    {
         speech.Stop();
         speech.time = Mathf.Min(Position, Mathf.Max(0, speech.clip.length - .001f));
         startOffset = Position;
         startDsp = AudioSettings.dspTime + .1;
+        if (hardware?.Enabled == true)
+        {
+            try
+            {
+                hardware.Start(startDsp, Position);
+            }
+            catch (Exception error)
+            {
+                setStatus(error.Message);
+                return;
+            }
+        }
         speech.PlayScheduled(startDsp);
         facial.Play(Position);
         IsPlaying = true;
@@ -93,6 +137,8 @@ public sealed class SynchronizedPlayback : IDisposable
 
     public void Pause()
     {
+        CancelTransition();
+        hardware?.Pause();
         if (IsPlaying)
             Position = Mathf.Clamp(startOffset + (float)(AudioSettings.dspTime - startDsp),
                                    startOffset, preview.Duration);
@@ -109,6 +155,30 @@ public sealed class SynchronizedPlayback : IDisposable
         Pause();
         CancelTransition();
         Position = 0;
+        BeginTransition();
+    }
+
+    private void BeginTransition()
+    {
+        if (hardware?.Enabled == true)
+        {
+            if (hardware.Busy)
+            {
+                setStatus("Wait for the last issued hardware movement to finish.");
+                return;
+            }
+            try
+            {
+                hardwarePlan = buildHardwarePlan();
+                reportedHardwareError = null;
+            }
+            catch (Exception error)
+            {
+                hardware.SetEnabled(false);
+                setStatus("Hardware playback blocked: " + error.Message);
+                return;
+            }
+        }
         transition = host.StartCoroutine(TransitionToStart());
     }
 
@@ -118,6 +188,12 @@ public sealed class SynchronizedPlayback : IDisposable
         CancelTransition();
         Position = Mathf.Clamp(time, 0, preview.Duration);
         preview.SetFrame(Mathf.RoundToInt(Position * preview.Clip.hz));
+        if (hardware?.Enabled == true)
+        {
+            var pose = (float[])preview.RobotRig.controller.JointAngles.Clone();
+            Array.Clear(pose, 9, 5);
+            preview.RobotRig.controller.ApplyExternalPose(pose);
+        }
         facial.Seek(Position);
     }
 
@@ -134,14 +210,31 @@ public sealed class SynchronizedPlayback : IDisposable
         IsPreparing = true;
         setStatus("Moving CommU to the starting pose…");
         var start = (float[])preview.RobotRig.controller.JointAngles.Clone();
-        var goal = (float[])preview.Clip.frames[0].angles.Clone();
+        int frame = Mathf.Clamp(Mathf.RoundToInt(Position * preview.Clip.hz), 0,
+                                preview.Clip.frames.Length - 1);
+        var goal = (float[])preview.Clip.frames[frame].angles.Clone();
+        if (preview.armsOnly)
+            goal[0] = goal[1] = goal[6] = goal[7] = goal[8] = 0;
         if (preview.excludeHeadMotion)
             goal[6] = goal[7] = goal[8] = 0;
         float duration = .35f;
         for (int i = 0; i < JointSpeeds.Length; i++)
             duration = Mathf.Max(duration, 1.5f * Mathf.Abs(goal[i] - start[i]) / JointSpeeds[i]);
+        if (hardware?.Enabled == true)
+        {
+            yield return hardware.Prepare(hardwarePlan, Position);
+            if (!hardware.Enabled)
+            {
+                IsPreparing = false;
+                transition = null;
+                setStatus(hardware.Error ?? hardware.Status);
+                yield break;
+            }
+            goal = hardwarePlan.UnityPose(Position);
+            duration = Mathf.Max(duration, hardware.PreparationDuration);
+        }
         float began = Time.unscaledTime;
-        while (Time.unscaledTime - began < duration)
+        while (Time.unscaledTime - began < duration || hardware?.Busy == true)
         {
             float t = Mathf.SmoothStep(0, 1, (Time.unscaledTime - began) / duration);
             var pose = new float[14];
@@ -150,10 +243,12 @@ public sealed class SynchronizedPlayback : IDisposable
             preview.RobotRig.controller.ApplyExternalPose(pose);
             yield return null;
         }
-        preview.SetFrame(0);
+        preview.SetFrame(frame);
+        if (hardware?.Enabled == true)
+            preview.RobotRig.controller.ApplyExternalPose(goal);
         IsPreparing = false;
         transition = null;
-        Play();
+        StartTimeline();
     }
 
     public void Dispose()

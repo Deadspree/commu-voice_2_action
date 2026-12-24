@@ -5,7 +5,8 @@ the [2026-12-24 hardware handoff](../../docs/hardware_commu_handoff_2026-12-24.m
 
 Open `simulation/unity/commu`, choose **CommU → Hardware → Open Joint Check**, and
 press **Play**. The saved scene is `Assets/Scenes/CommUJointCheck.unity`.
-The existing speech-motion scenes and generation pipeline are unchanged.
+The speech-motion scene reuses this scene's calibration and transport for body
+playback; see [body hardware playback](../../docs/body_hardware_playback.md).
 
 The robot uses plain HTTP. This Unity project enables **Allow downloads over
 HTTP → Allowed in Development Builds** (`PlayerSettings.insecureHttpOption =
@@ -110,9 +111,11 @@ while the robot moves farther. This scene does not certify the full hardware
 travel range. Mapping edits can expose clamping of the currently displayed pose;
 the panel reports that explicitly.
 
-Live mapping and speed-scale edits last for the Play session. To preserve them, stop Play and
-edit the scene component's **Joints** entries in the Inspector, then save the
-scene. Hardware output is a runtime setting and always starts disabled.
+Live mapping and speed-scale edits last for the Play session. To preserve them,
+stop Play and edit **Joints** in `Assets/CommU/Hardware/Config/Commu094.asset`.
+Both scenes reference that asset. Hardware output is a runtime setting and always
+starts disabled. Legacy scene-local arrays are fallback data for scenes without
+a shared profile.
 
 ## Tune movement speed
 
@@ -148,7 +151,7 @@ To calibrate a joint:
    Wait for physical completion even if the preview has already finished.
 
 To preserve a scale, stop Play and set that hardware joint's **Hardware Speed
-Scale** in the scene Inspector, then save. Observations include the calibration
+Scale** in the shared profile asset, then save. Observations include the calibration
 scale, desired speed and last issued robot speed parameter.
 
 The inspected robot source computes the transmitted time value as

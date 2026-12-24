@@ -119,7 +119,16 @@ class RobotClipAssembler:
             inputType="audio_file" if request.audio_path else "sentence",
             sourceAudio=request.audio_path or None,
             voice=None if request.audio_path else request.voice,
-            wordsPerMinute=None if request.audio_path else request.words_per_minute,
+            wordsPerMinute=request.words_per_minute
+            if not request.audio_path and request.speech_backend == "macos"
+            else None,
+            speechBackend="audio_file" if request.audio_path else request.speech_backend,
+            speechSpeed=request.speech_speed
+            if not request.audio_path and request.speech_backend == "kokoro"
+            else None,
+            speechSynthesis=store.read_json("speech_synthesis.json")
+            if store.path("speech_synthesis.json").exists()
+            else None,
             facialBackend=request.facial_backend if request.include_face else "none",
             audio2face=face["audio2face"] if face else None,
             seed=request.seed,

@@ -150,6 +150,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CommU.JointCheck.CommUJointCheck
   robotPrefab: {fileID: 8223499078968157551, guid: 1d0b209b581a7c248a58949503ebdd08, type: 3}
   robotAddress: http://10.0.1.243:11920
+  hardwareProfile: {fileID: 11400000, guid: b0946d57c3fe4493a0a2e8d45c7c5839, type: 2}
   joints:
   - hardwareId: 0
     jointName: Waist pitch

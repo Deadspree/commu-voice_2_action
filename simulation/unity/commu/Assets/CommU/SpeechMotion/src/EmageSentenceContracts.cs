@@ -5,7 +5,10 @@ using System;
 public sealed class EmageSentenceRequest
 {
     public string sentence;
-    public string voice = "Samantha";
+    public string voice = "am_puck";
+    public string speechBackend = "kokoro";
+    public float speechSpeed = 1;
+    public string speechSessionFolder = "";
     public string audioPath;
     public string facialBackend = "audio2face";
     public int wordsPerMinute = 150;

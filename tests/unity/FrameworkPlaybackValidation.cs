@@ -13,6 +13,17 @@ public class FrameworkWorkerPids
     public int face;
 }
 
+[Serializable]
+public sealed class FrameworkSpeechInfo
+{
+    public string backend;
+    public string voice;
+    public string execution;
+    public int workerPid;
+    public int sampleRate;
+    public float speed;
+}
+
 public static class FrameworkPlaybackValidation
 {
     private static int stage;
@@ -22,6 +33,7 @@ public static class FrameworkPlaybackValidation
     private static float heldPosition;
     private static string earlyCancellationFolder;
     private static FrameworkWorkerPids cancelledPids;
+    private static int speechPid;
     private static string Root => SessionState.GetString("CommU.Framework.Root", "");
     private static string Artifact(string name) =>
         Path.Combine(Root, "outputs/emage_sentence/framework_refactor_validation_20261222", name);
@@ -73,8 +85,24 @@ public static class FrameworkPlaybackValidation
         {
             if (began == 0)
                 began = EditorApplication.timeSinceStartup;
-            if (EditorApplication.timeSinceStartup - began > 180)
+            if (EditorApplication.timeSinceStartup - began > 300)
                 throw new Exception("Framework validation timeout at stage " + stage);
+            if (stage == 16)
+            {
+                if (Running(speechPid))
+                {
+                    if (EditorApplication.timeSinceStartup - phase > 3)
+                        throw new Exception("Kokoro worker survived scene teardown.");
+                    return;
+                }
+                SessionState.SetBool("CommU.Framework.Check", false);
+                File.WriteAllText(
+                    Artifact("result.txt"),
+                    "FRAMEWORK_UNITY_OK: retained scenes, legacy WAV/facial jobs, parallel generation, DSP playback, seeking and cancellation; new Puck text-to-body generation, 16kHz audio, voice/speed provenance, resident model reuse, cancelled-job isolation and speech-worker teardown.");
+                UnityEngine.Debug.Log(File.ReadAllText(Artifact("result.txt")));
+                EditorApplication.Exit(0);
+                return;
+            }
             var player = UnityEngine.Object.FindFirstObjectByType<EmageSentencePlayer>();
             if (!player || !player.Preview)
                 return;
@@ -229,12 +257,75 @@ public static class FrameworkPlaybackValidation
                         throw new Exception("Workers survived cancellation");
                     return;
                 }
-                SessionState.SetBool("CommU.Framework.Check", false);
-                File.WriteAllText(
-                    Artifact("result.txt"),
-                    "FRAMEWORK_UNITY_OK: retained scenes have no missing scripts, backward-compatible clips, body/facial parallel generation, arms-only masks, joined publication, DSP sync, seek, stale-preview reset and cancellation");
-                UnityEngine.Debug.Log(File.ReadAllText(Artifact("result.txt")));
-                EditorApplication.Exit(0);
+                player.useAudioFile = false;
+                player.includeFace = false;
+                player.armsOnly = false;
+                player.speechBackend = "kokoro";
+                // An older scene may retain its serialized Samantha field.
+                player.voice = "Samantha";
+                player.speechSpeed = 1;
+                player.sentence = "Hello! I am CommU. It is nice to meet you.";
+                previousFolder = player.LoadedFolder;
+                player.Generate();
+                stage = 11;
+                return;
+            }
+            if (stage == 11 || stage == 13)
+            {
+                if (player.Busy)
+                    return;
+                if (player.LoadedFolder == previousFolder)
+                    throw new Exception("Puck generation failed: " + player.Status);
+                var speech = JsonUtility.FromJson<FrameworkSpeechInfo>(
+                    File.ReadAllText(Path.Combine(player.LoadedFolder, "speech_synthesis.json")));
+                if (speech.backend != "kokoro" || speech.voice != "am_puck" ||
+                    speech.execution != "resident" || speech.sampleRate != 16000 ||
+                    speech.workerPid <= 0 || !player.HasAudio || player.HasFacialPreview)
+                    throw new Exception("Puck speech provenance or loaded media is incorrect.");
+                if (stage == 11)
+                {
+                    speechPid = speech.workerPid;
+                    File.WriteAllText(Artifact("kokoro_job.txt"), player.LoadedFolder);
+                    stage = 12;
+                }
+                else
+                {
+                    if (speech.workerPid != speechPid || Mathf.Abs(speech.speed - 1.15f) > .001f)
+                        throw new Exception("Puck model was reloaded or speed was not applied.");
+                    stage = 14;
+                }
+                return;
+            }
+            if (stage == 12)
+            {
+                if (player.Position < .5f)
+                    return;
+                player.sentence = "I am happy to speak with you using my new voice.";
+                player.speechSpeed = 1.15f;
+                previousFolder = player.LoadedFolder;
+                player.Generate();
+                stage = 13;
+                return;
+            }
+            if (stage == 14)
+            {
+                if (player.Position < .5f)
+                    return;
+                player.Generate();
+                player.CancelGeneration();
+                phase = EditorApplication.timeSinceStartup;
+                stage = 15;
+                return;
+            }
+            if (stage == 15)
+            {
+                if (EditorApplication.timeSinceStartup - phase < .5f)
+                    return;
+                if (player.Busy || !Running(speechPid))
+                    throw new Exception("Job cancellation stopped the resident Puck worker.");
+                UnityEngine.Object.Destroy(player.gameObject);
+                phase = EditorApplication.timeSinceStartup;
+                stage = 16;
             }
         }
         catch (Exception error)

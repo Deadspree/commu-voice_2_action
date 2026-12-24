@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.IO;
+using CommU.Hardware;
+using CommU.JointCheck;
 using CommU.SpeechMotion;
 using UnityEngine;
 using UnityEngine.Video;
@@ -15,14 +17,18 @@ public class EmageSentencePlayer : MonoBehaviour
     [TextArea(2, 5)]
     public string sentence = "Hello! I am CommU. It is nice to meet you, and I am happy to show " +
                              "you how I can move while speaking.";
-    public string voice = "Samantha";
+    public string voice = "am_puck";
+    public string speechBackend = "kokoro";
+    [Range(.5f, 2)]
+    public float speechSpeed = 1;
     public string facialBackend = "audio2face";
     public bool useAudioFile;
     public string audioFilePath = "";
     public string pythonRelativePath = ".venv-emage/bin/python";
     public string projectRootOverride = "";
-    public string exampleJob = "outputs/emage_sentence/audio2face_example_20261215";
-    public bool includeFace = true;
+    public string exampleJob = "outputs/emage_sentence/kokoro_puck_example_20261224";
+    public bool includeFace;
+    public CommUHardwareProfile hardwareProfile;
     public bool armsOnly;
     public bool excludeHeadMotion;
     public bool uprightPosture = true;
@@ -32,8 +38,10 @@ public class EmageSentencePlayer : MonoBehaviour
 
     private DirectIkComparison preview;
     private GenerationSession generation;
+    private KokoroSpeechSession speechSession;
     private SynchronizedPlayback playback;
     private FacialPreview facial;
+    private HardwareBodyPlayback hardware;
     private SentenceControlPanel panel;
     private string projectRoot;
     private string loadedFolder;
@@ -43,6 +51,8 @@ public class EmageSentencePlayer : MonoBehaviour
     private bool loading;
     private int lastWidth;
     private int lastHeight;
+    private bool previousRunInBackground;
+    private bool ownsBackgroundSetting;
 
     public string Status => status;
     public bool Busy => IsGenerating || loading;
@@ -61,10 +71,16 @@ public class EmageSentencePlayer : MonoBehaviour
     public string LoadedFolder => loadedFolder;
     public string BodyMessage => bodyMessage;
     public string FaceMessage => faceMessage;
+    public string SpeechStatus =>
+        speechBackend == "kokoro" ? speechSession?.Message ?? "Kokoro Puck" : "macOS speech";
+    public bool HardwareEnabled => hardware?.Enabled == true;
+    public bool HardwareBusy => hardware?.Busy == true;
+    public string HardwareStatus =>
+        hardware?.Status ?? "Assign a shared hardware profile to enable robot output.";
     public string OutputFolder =>
         !string.IsNullOrEmpty(CurrentJobFolder) ? CurrentJobFolder : loadedFolder;
 
-    public void Initialize()
+    public void Initialize(ICommUJointTransport hardwareTransport = null)
     {
         if (preview)
             return;
@@ -81,8 +97,15 @@ public class EmageSentencePlayer : MonoBehaviour
             Path.Combine(projectRoot, "emage_face_test/config/idle_reference.json"));
         gameObject.AddComponent<AudioListener>();
         generation = new GenerationSession();
+        speechSession = new KokoroSpeechSession(projectRoot);
         facial = new FacialPreview(gameObject);
-        playback = new SynchronizedPlayback(this, preview, facial, SetMessage);
+        if (hardwareProfile)
+            hardware =
+                new HardwareBodyPlayback(this, hardwareProfile.robotAddress, hardwareTransport);
+        playback = new SynchronizedPlayback(
+            this, preview, facial, SetMessage, hardware,
+            () =>
+                new BodyMotionPlan(preview.Clip, hardwareProfile.CopyJoints(), excludeHeadMotion));
         panel = new SentenceControlPanel(this);
         ConfigureViews();
     }
@@ -102,7 +125,7 @@ public class EmageSentencePlayer : MonoBehaviour
 
     public void Generate()
     {
-        if (Busy)
+        if (Busy || IsPreparing || HardwareBusy)
             return;
         if (useAudioFile && !File.Exists(audioFilePath))
         {
@@ -118,17 +141,30 @@ public class EmageSentencePlayer : MonoBehaviour
         {
             Pause();
             playback.CancelTransition();
+            // Migrate an older scene's serialized Samantha field when Kokoro is selected.
+            if (speechBackend == "kokoro")
+                voice = "am_puck";
+            string speechFolder = "";
+            if (!useAudioFile && speechBackend == "kokoro")
+            {
+                if (speechSession == null)
+                    speechSession = new KokoroSpeechSession(projectRoot);
+                speechSession.Start();
+                speechFolder = speechSession.Folder;
+            }
             string interpreter = Path.IsPathRooted(pythonRelativePath)
                                      ? pythonRelativePath
                                      : Path.Combine(projectRoot, pythonRelativePath);
-            generation.Start(
-                projectRoot, interpreter,
-                new EmageSentenceRequest {
-                    sentence = sentence, voice = voice,
-                    audioPath = useAudioFile ? audioFilePath : "", facialBackend = facialBackend,
-                    wordsPerMinute = wordsPerMinute, includeFace = includeFace, armsOnly = armsOnly,
-                    excludeHeadMotion = excludeHeadMotion, uprightPosture = uprightPosture
-                });
+            generation.Start(projectRoot, interpreter,
+                             new EmageSentenceRequest {
+                                 sentence = sentence, voice = voice, speechBackend = speechBackend,
+                                 speechSpeed = speechSpeed, speechSessionFolder = speechFolder,
+                                 audioPath = useAudioFile ? audioFilePath : "",
+                                 facialBackend = facialBackend, wordsPerMinute = wordsPerMinute,
+                                 includeFace = includeFace && !HardwareEnabled, armsOnly = armsOnly,
+                                 excludeHeadMotion = excludeHeadMotion,
+                                 uprightPosture = uprightPosture
+                             });
             CopyGenerationStatus();
         }
         catch (Exception error)
@@ -142,6 +178,7 @@ public class EmageSentencePlayer : MonoBehaviour
     {
         if (!preview)
             return;
+        speechSession?.Poll(Time.unscaledTime);
         if (lastWidth != Screen.width || lastHeight != Screen.height)
             ConfigureViews();
         if (IsGenerating)
@@ -217,13 +254,13 @@ public class EmageSentencePlayer : MonoBehaviour
                                      ? (result.facialBackend == "audio2face" ? "audio2face/face.mp4"
                                                                              : "face.mp4")
                                      : result.faceVideoFile);
-        if (result.includeFace && File.Exists(previewPath))
+        if (result.includeFace && !HardwareEnabled && File.Exists(previewPath))
             yield return facial.Prepare(previewPath, openPath, result.facialBackend);
         ConfigureViews();
         // Publish ownership only after every enabled media asset has prepared.
         loadedFolder = folder;
         loading = false;
-        status = facial.Error == null ? "Ready. Speech, robot motion and facial output loaded."
+        status = facial.Error == null ? "Ready. Speech and robot motion loaded."
                                       : "Robot motion ready. Facial preview error: " + facial.Error;
         if (autoplay)
             Replay();
@@ -231,6 +268,11 @@ public class EmageSentencePlayer : MonoBehaviour
 
     public void SetExcludeHeadMotion(bool excluded)
     {
+        if (HardwareEnabled && (IsPlaying || IsPreparing || HardwareBusy))
+        {
+            status = "Pause and wait for the issued movement before changing head motion.";
+            return;
+        }
         excludeHeadMotion = excluded;
         if (!preview)
             return;
@@ -251,6 +293,8 @@ public class EmageSentencePlayer : MonoBehaviour
 
     private void LoadSavedExample(string relativePath, bool autoplay)
     {
+        if (Busy || IsPreparing || HardwareBusy)
+            return;
         string folder = Path.Combine(projectRoot, relativePath);
         if (File.Exists(Path.Combine(folder, "result.json")))
             StartCoroutine(LoadJob(folder, autoplay));
@@ -259,6 +303,35 @@ public class EmageSentencePlayer : MonoBehaviour
     }
 
     public void SetMessage(string message) => status = message;
+    public bool SetHardwareEnabled(bool value)
+    {
+        if (hardware == null || (value && (Busy || IsPlaying || IsPreparing || HardwareBusy)))
+        {
+            status =
+                "Stop playback and wait for the issued movement before enabling hardware. A hardware profile is required.";
+            return false;
+        }
+        Pause();
+        if (!hardware.SetEnabled(value))
+            return false;
+        if (value && !ownsBackgroundSetting)
+        {
+            previousRunInBackground = Application.runInBackground;
+            ownsBackgroundSetting = true;
+            Application.runInBackground = true;
+        }
+        else if (!value)
+            RestoreBackgroundSetting();
+        preview.bodyOnly = value;
+        if (value)
+        {
+            includeFace = false;
+            facial.Clear();
+            ConfigureViews();
+        }
+        status = hardware.Status;
+        return true;
+    }
     public void Replay()
     {
         if (HasAudio && !Busy)
@@ -270,7 +343,11 @@ public class EmageSentencePlayer : MonoBehaviour
             playback.Play();
     }
     public void Pause() => playback?.Pause();
-    public void Seek(float time) => playback.Seek(time);
+    public void Seek(float time)
+    {
+        if (!Busy && !IsPreparing && !HardwareBusy)
+            playback?.Seek(time);
+    }
 
     public void CancelGeneration()
     {
@@ -280,10 +357,29 @@ public class EmageSentencePlayer : MonoBehaviour
 
     private void OnGUI() => panel?.Draw();
 
+    private void OnDisable()
+    {
+        generation?.Cancel();
+        speechSession?.Dispose();
+        playback?.Pause();
+        hardware?.SetEnabled(false);
+        RestoreBackgroundSetting();
+    }
+
+    private void RestoreBackgroundSetting()
+    {
+        if (ownsBackgroundSetting)
+            Application.runInBackground = previousRunInBackground;
+        ownsBackgroundSetting = false;
+    }
+
     private void OnDestroy()
     {
         generation?.Dispose();
+        speechSession?.Dispose();
         playback?.Dispose();
+        hardware?.Dispose();
+        RestoreBackgroundSetting();
         facial?.Dispose();
     }
 }

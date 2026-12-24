@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using CommU.Hardware;
 using UnityEngine;
 
 namespace CommU.JointCheck
@@ -10,7 +11,10 @@ public sealed class CommUJointCheck : MonoBehaviour
 {
     public GameObject robotPrefab;
     public string robotAddress = "http://10.0.1.243:11920";
+    // Retained for old scenes and runtime calibration controls; saved profile takes precedence.
+    [HideInInspector]
     public CommUJointProfile[] joints;
+    public CommUHardwareProfile hardwareProfile;
 
     private MotionPriorRig rig;
     private Camera front;
@@ -53,7 +57,12 @@ public sealed class CommUJointCheck : MonoBehaviour
         // The shared controller's Start resets JointAngles. This scene owns all ticks;
         // disable its lifecycle and call ApplyExternalPose explicitly instead.
         rig.controller.enabled = false;
-        if (joints == null || joints.Length != 14)
+        if (hardwareProfile)
+        {
+            joints = hardwareProfile.CopyJoints();
+            robotAddress = hardwareProfile.robotAddress;
+        }
+        else if (joints == null || joints.Length != 14)
             joints = CommUJointProfile.CreateDefaults(rig.controller);
         ValidateProfiles();
         for (int i = 0; i < 14; i++)

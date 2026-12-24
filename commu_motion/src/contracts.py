@@ -1,5 +1,6 @@
 """Validated request and data objects shared by pipeline components."""
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping
@@ -15,7 +16,7 @@ JsonObject = dict[str, Any]
 class MotionRequest:
     sentence: str = ""
     audio_path: str = ""
-    voice: str = "Samantha"
+    voice: str = "am_puck"
     words_per_minute: int = 150
     seed: int = 42
     include_face: bool = True
@@ -23,6 +24,9 @@ class MotionRequest:
     arms_only: bool = False
     exclude_head_motion: bool = False
     upright_posture: bool = True
+    speech_backend: str = "kokoro"
+    speech_speed: float = 1.0
+    speech_session_folder: str = ""
 
     @classmethod
     def from_mapping(
@@ -30,11 +34,29 @@ class MotionRequest:
     ) -> "MotionRequest":
         audio_path = data.get("audioPath", "")
         sentence = data.get("sentence", "")
-        voice = data.get("voice", "Samantha")
+        # Previously saved Unity requests explicitly named a macOS voice.
+        default_backend = "macos" if data.get("voice", "am_puck") != "am_puck" else "kokoro"
+        speech_backend = data.get("speechBackend", default_backend)
+        if speech_backend not in ("kokoro", "macos"):
+            raise ValueError("Unknown speech engine.")
+        voice = data.get("voice", "am_puck" if speech_backend == "kokoro" else "Samantha")
         if not isinstance(audio_path, str) or not isinstance(sentence, str):
             raise ValueError("Sentence and audioPath must be strings.")
         if not isinstance(voice, str) or not voice.strip():
-            raise ValueError("A macOS voice name is required.")
+            raise ValueError("A speech voice is required.")
+        if speech_backend == "kokoro" and voice != "am_puck":
+            raise ValueError("Kokoro speech currently uses the am_puck male voice.")
+        speed = data.get("speechSpeed", 1.0)
+        if (
+            isinstance(speed, bool)
+            or not isinstance(speed, (int, float))
+            or not math.isfinite(speed)
+            or not 0.5 <= speed <= 2
+        ):
+            raise ValueError("Kokoro speech speed must be between 0.5 and 2.0.")
+        session_folder = data.get("speechSessionFolder", "")
+        if not isinstance(session_folder, str):
+            raise ValueError("Speech session folder must be a string.")
         audio_path = audio_path.strip()
         sentence = "" if audio_path else sentence.strip()
         if check_input_file and audio_path and not Path(audio_path).is_file():
@@ -67,6 +89,9 @@ class MotionRequest:
             sentence=sentence,
             audio_path=audio_path,
             voice=voice,
+            speech_backend=speech_backend,
+            speech_speed=float(speed),
+            speech_session_folder=session_folder,
             words_per_minute=rate,
             seed=seed,
             facial_backend=backend,

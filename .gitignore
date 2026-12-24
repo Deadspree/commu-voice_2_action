@@ -3,6 +3,8 @@
 /.editorconfig
 /.clang-format
 /.venv/
+/.venv-qwen-tts/
+/.venv-kokoro-tts/
 __pycache__/
 third_party/dinov3/
 # macOS system files

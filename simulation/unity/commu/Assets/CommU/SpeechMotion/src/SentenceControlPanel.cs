@@ -97,7 +97,7 @@ public sealed class SentenceControlPanel
         EnsureStyles();
         GUI.Label(new Rect(20, 10, width - 330, 36),
                   width < 900 ? "Speech → CommU" : "Speech → animated CommU", title);
-        GUI.enabled = !owner.Busy && !owner.IsPreparing;
+        GUI.enabled = !owner.Busy && !owner.IsPreparing && !owner.HardwareBusy;
         owner.useAudioFile =
             GUI.Toolbar(new Rect(width - 300, 10, 280, 40), owner.useAudioFile ? 1 : 0,
                         new[] { "Sentence", "WAV file" }, toolbar) == 1;
@@ -117,7 +117,7 @@ public sealed class SentenceControlPanel
 #endif
             }
             GUI.Label(new Rect(20, 106, width - 40, 30),
-                      "One recording drives body, face and speech playback.", text);
+                      "One recording drives body motion and speech playback.", text);
         }
         else
             owner.sentence =
@@ -131,26 +131,39 @@ public sealed class SentenceControlPanel
                                     owner.excludeHeadMotion, "Exclude head motion", text, check);
         if (excluded != owner.excludeHeadMotion)
             owner.SetExcludeHeadMotion(excluded);
+        GUI.enabled = GUI.enabled && !owner.HardwareEnabled;
         owner.includeFace = LargeToggle(new Rect(WrapOptions ? 20 : optionsX + 399,
                                                  WrapOptions ? optionsY + 56 : optionsY, 170, 44),
                                         owner.includeFace, "Facial motion", text, check);
+        GUI.enabled = !owner.Busy && !owner.IsPreparing && !owner.HardwareBusy;
         float settingsY = WideControls ? 196 : WrapOptions ? 308 : 252;
         GUI.Label(new Rect(20, settingsY, 180, 44),
                   owner.useAudioFile ? "Recorded audio"
-                                     : "Speech: " + owner.wordsPerMinute + " wpm",
+                  : owner.speechBackend == "kokoro"
+                      ? "Puck: " + owner.speechSpeed.ToString("F2") + "×"
+                      : "Speech: " + owner.wordsPerMinute + " wpm",
                   text);
-        GUI.enabled = !owner.Busy && !owner.IsPreparing && !owner.useAudioFile;
+        GUI.enabled =
+            !owner.Busy && !owner.IsPreparing && !owner.HardwareBusy && !owner.useAudioFile;
         float sliderWidth = WideControls ? 170 : Mathf.Max(65, width - 425);
-        owner.wordsPerMinute =
-            Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(205, settingsY + 16, sliderWidth, 28),
-                                                  owner.wordsPerMinute, 100, 220, slider, thumb));
-        GUI.enabled = !owner.Busy && !owner.IsPreparing;
+        if (owner.speechBackend == "kokoro")
+            owner.speechSpeed =
+                Mathf.Round(GUI.HorizontalSlider(new Rect(205, settingsY + 16, sliderWidth, 28),
+                                                 owner.speechSpeed, .7f, 1.5f, slider, thumb) *
+                            100) /
+                100;
+        else
+            owner.wordsPerMinute = Mathf.RoundToInt(
+                GUI.HorizontalSlider(new Rect(205, settingsY + 16, sliderWidth, 28),
+                                     owner.wordsPerMinute, 100, 220, slider, thumb));
+        GUI.enabled = !owner.Busy && !owner.IsPreparing && !owner.HardwareBusy;
         if (GUI.Button(new Rect(WideControls ? 400 : width - 200, settingsY, 180, 44),
                        "Load example", button))
         {
             owner.LoadExample();
         }
-        GUI.enabled = !owner.Busy && !owner.IsPreparing && owner.includeFace;
+        GUI.enabled = !owner.Busy && !owner.IsPreparing && !owner.HardwareBusy &&
+                      owner.includeFace && !owner.HardwareEnabled;
         owner.facialBackend =
             GUI.Toolbar(new Rect(WideControls ? 600 : 20, WideControls ? settingsY : settingsY + 56,
                                  280, 44),
@@ -158,7 +171,17 @@ public sealed class SentenceControlPanel
                         new[] { "Audio2Face", "EMAGE" }, toolbar) == 0
                 ? "audio2face"
                 : "emage";
-        GUI.enabled = !owner.Busy && !owner.IsPreparing;
+        GUI.enabled = !owner.Busy && !owner.IsPreparing && !owner.HardwareBusy;
+        float hardwareY = ControlsHeight - 222;
+        GUI.enabled = owner.HardwareEnabled || (!owner.Busy && !owner.IsPlaying &&
+                                                !owner.IsPreparing && !owner.HardwareBusy);
+        if (GUI.Button(new Rect(20, hardwareY, 235, 44),
+                       owner.HardwareEnabled ? "Disable robot output" : "Enable robot output",
+                       button))
+            owner.SetHardwareEnabled(!owner.HardwareEnabled);
+        GUI.enabled = true;
+        GUI.Label(new Rect(270, hardwareY, width - 290, 44), owner.HardwareStatus, text);
+        GUI.enabled = !owner.Busy && !owner.IsPreparing && !owner.HardwareBusy;
         float postureY = ControlsHeight - 166;
         owner.uprightPosture = LargeToggle(new Rect(20, postureY, 235, 44), owner.uprightPosture,
                                            "Upright posture", text, check);
@@ -181,7 +204,8 @@ public sealed class SentenceControlPanel
         GUI.Label(new Rect(20, statusY, width - (owner.IsGenerating ? 180 : 40), 44), owner.Status,
                   text);
         GUI.Label(new Rect(20, statusY + 46, width - 40, 28), owner.BodyMessage, text);
-        GUI.Label(new Rect(20, statusY + 76, width - 40, 28), owner.FaceMessage, text);
+        GUI.Label(new Rect(20, statusY + 76, width - 40, 28),
+                  owner.includeFace ? owner.FaceMessage : owner.SpeechStatus, text);
         float columns = owner.HasFacialPreview ? 3 : 2;
         GUI.Label(new Rect(16, ControlsHeight + 4, width / columns - 32, 44),
                   "EMAGE body · front / side", text);
@@ -189,24 +213,27 @@ public sealed class SentenceControlPanel
                   "CommU · front / side", text);
         if (owner.HasFacialPreview)
             DrawFacialPreview(text, button, width, height);
-        GUI.enabled = owner.HasAudio && !owner.Busy && !owner.IsPreparing;
+        GUI.enabled = owner.HasAudio && !owner.Busy &&
+                      (owner.IsPlaying || owner.IsPreparing || !owner.HardwareBusy);
         float y = height - FooterHeight + 16;
-        if (GUI.Button(new Rect(20, y, 110, 44), owner.IsPlaying ? "Pause" : "Play", button))
+        if (GUI.Button(new Rect(20, y, 110, 44),
+                       owner.IsPlaying || owner.IsPreparing ? "Pause" : "Play", button))
         {
-            if (owner.IsPlaying)
+            if (owner.IsPlaying || owner.IsPreparing)
                 owner.Pause();
             else if (owner.Position <= 0 || owner.Position >= owner.Preview.Duration)
                 owner.Replay();
             else
                 owner.Play();
         }
+        GUI.enabled = owner.HasAudio && !owner.Busy && !owner.IsPreparing && !owner.HardwareBusy;
         if (GUI.Button(new Rect(142, y, 110, 44), "Replay", button))
             owner.Replay();
         string folder = owner.OutputFolder;
         GUI.enabled = !string.IsNullOrEmpty(folder);
         if (GUI.Button(new Rect(264, y, 200, 44), "Open output folder", button))
             Application.OpenURL(new Uri(folder).AbsoluteUri);
-        GUI.enabled = owner.HasAudio && !owner.Busy && !owner.IsPreparing;
+        GUI.enabled = owner.HasAudio && !owner.Busy && !owner.IsPreparing && !owner.HardwareBusy;
         float seekX = width >= 900 ? 490 : 20, seekY = width >= 900 ? y + 16 : y + 68;
         float seek = GUI.HorizontalSlider(
             new Rect(seekX, seekY, Mathf.Max(50, width - seekX - 175), 28), owner.Position, 0,

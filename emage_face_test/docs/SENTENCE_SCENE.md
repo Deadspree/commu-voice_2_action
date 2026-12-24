@@ -6,7 +6,8 @@ click **Generate & Play**. Unity prepares speech on this Mac, generates EMAGE
 body mocap and the selected facial animation, retargets them to CommU, moves to
 the starting pose, then plays speech and movement together.
 
-**Audio2Face** is now the default facial source; **EMAGE** remains selectable.
+New scenes default to **body-only** generation. **Audio2Face** is the selected
+facial source when facial generation is enabled; **EMAGE** remains selectable.
 See [AUDIO2FACE.md](AUDIO2FACE.md) for downloaded NVIDIA models and validation.
 
 The scene is `Assets/Scenes/EmageSentence.unity`. Unity starts the installed EMAGE
@@ -26,7 +27,8 @@ expanded panel, view titles and playback controls.
   their frame counts, timestamps and joint limits are checked.
 * **Facial motion** runs the selected **Audio2Face** or **EMAGE** facial source
   and passes its rendered face through the existing MediaPipe facial mapper.
-  It drives eye pitch/yaw, eyelid and mouth channels and is enabled by default.
+  It drives eye pitch/yaw, eyelid and mouth channels. It defaults to disabled and
+  is unavailable while real-robot body output is enabled.
 * **Exclude head motion** holds only the head pitch/yaw/roll joints at neutral.
   Torso, arms, audio, eyes, eyelids and mouth keep playing. It also works on the
   loaded example and during playback; uncheck it to restore head movement
@@ -41,8 +43,10 @@ expanded panel, view titles and playback controls.
 * **Arms only** holds torso/head at neutral for the generated clip. The four
   arm channels use shoulder-relative wrist IK. **Facial motion** is independent:
   enable both options for arms plus eyes, eyelids and mouth.
-* **Speech rate** sets the macOS TTS words per minute for the next generation.
-  The installed Samantha English voice is the default.
+* **Puck speed** sets Kokoro's speaking-speed multiplier for the next generation.
+  The default is **1.00×**, using the male `am_puck` voice. The model loads for the
+  first sentence and stays ready until Play mode ends. See [Kokoro speech
+  integration](../../docs/kokoro_speech_motion.md) for setup and saved metadata.
 * **Load example** loads the verified example without rerunning the model.
   Click **Play** afterward.
 * **Play/Pause**, **Replay** and the timeline control the completed clip.
@@ -61,7 +65,7 @@ motion, the human and robot views occupy two columns.
 EMAGE consumes the synthesized audio, not the written sentence directly. This
 produces speech-driven gestures, rather than interpreting phrases as literal
 robot commands such as “raise your left arm.” Everything runs locally using the already downloaded model weights. Sentence
-input uses macOS TTS; WAV input uses the selected recording directly.
+input uses local Kokoro Puck speech; WAV input uses the selected recording directly.
 
 ## Timing and representation
 
@@ -107,7 +111,8 @@ Each request has its own folder under `outputs/emage_sentence/`:
 | --- | --- |
 | request.json / sentence.txt | Entered text and generation options |
 | speech.wav | Mono 16 kHz PCM playback audio |
-| speech_raw.wav / speech.aiff | Original synthesized speech before padding |
+| speech_raw.wav / speech_native.wav | Synthesized speech before padding: 16 kHz normalized / 24 kHz native Kokoro |
+| speech_synthesis.json | Speech engine, voice, speed, model revision and worker timing/provenance |
 | motion_upright.npz | Optional corrected source poses used for both skeleton FK and robot IK; raw output stays in motion.npz |
 | motion.npz | EMAGE SMPL-X poses [T,165], expressions [T,100], translations, zero body-shape parameters and 30 Hz metadata |
 | robot_clip.json | Human body joints and 14 CommU joint-angle channels in degrees |
@@ -122,7 +127,11 @@ Each request has its own folder under `outputs/emage_sentence/`:
 
 The verified example is `outputs/emage_sentence/audio2face_example_20261215` (NVIDIA facial source).
 The previous `smoke_20261207` EMAGE example remains available.
-No physical robot transport or webcam receiver is started by this scene.
+No webcam receiver is started by this scene. Physical robot output starts disabled;
+**Enable robot output** connects subsequent playback to the shared calibrated
+body transport. See [body hardware playback](../../docs/body_hardware_playback.md).
+The default **Load example** now uses the new Kokoro Puck body greeting. Facial examples
+remain loadable in preview mode.
 
 The scene uses `EmageSentencePlayer.cs`, `EmageSentenceSetup.cs` and the external
 playback support of the shared `DirectIkComparison.cs` preview. These scripts

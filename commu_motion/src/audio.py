@@ -7,7 +7,7 @@ from typing import Protocol
 
 import numpy as np
 
-from .configuration import MotionSettings
+from .configuration import MotionSettings, RuntimePaths
 from .contracts import AudioTiming, FloatArray, MotionRequest, PreparedAudio
 from .storage import JobProgress, JobStore, ToolRunner
 
@@ -51,6 +51,32 @@ class MacOsSpeechSynthesizer:
             ],
             store,
         )
+
+
+class LocalSpeechSynthesizer:
+    """Select the requested local voice without substituting a different engine."""
+
+    def __init__(self, paths: RuntimePaths, tools: ToolRunner):
+        self.paths = paths
+        self.tools = tools
+
+    def synthesize(self, request: MotionRequest, store: JobStore) -> None:
+        if request.speech_backend == "kokoro":
+            from .kokoro import KokoroSpeechSynthesizer
+
+            KokoroSpeechSynthesizer(self.paths, self.tools).synthesize(request, store)
+        elif request.speech_backend == "macos":
+            MacOsSpeechSynthesizer(self.tools).synthesize(request, store)
+            store.write_json(
+                "speech_synthesis.json",
+                dict(
+                    backend="macos",
+                    voice=request.voice,
+                    wordsPerMinute=request.words_per_minute,
+                ),
+            )
+        else:
+            raise ValueError("Unknown speech engine.")
 
 
 class AudioPreprocessor:
@@ -122,11 +148,18 @@ class SpeechAudioService:
                 sample_rate = 16000
             sf.write(store.path("speech_raw.wav"), audio, sample_rate, subtype="PCM_16")
         else:
-            progress.overall("speech", "Creating speech on this Mac…")
+            progress.overall(
+                "speech",
+                "Creating speech with Kokoro Puck…"
+                if request.speech_backend == "kokoro"
+                else "Creating speech on this Mac…",
+            )
             self.synthesizer.synthesize(request, store)
             audio, sample_rate = sf.read(store.path("speech_raw.wav"), dtype="float32")
         if sample_rate != 16000:
             raise ValueError("Speech sample rate is not 16 kHz.")
+        if audio.ndim != 1 or not len(audio) or not np.isfinite(audio).all():
+            raise ValueError("Speech generation returned invalid or empty mono audio.")
         prepared = self.preprocessor.prepare(audio, sample_rate)
         sf.write(store.path("speech.wav"), prepared.playback, sample_rate, subtype="PCM_16")
         np.save(store.path("inference_audio.npy"), prepared.inference)

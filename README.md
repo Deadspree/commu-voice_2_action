@@ -11,9 +11,29 @@ Open `simulation/unity/commu`, choose **CommU → EMAGE → Open Sentence to Mot
 then press **Play**. Enter a sentence or choose a WAV and select **Generate & Play**.
 The scene is `Assets/Scenes/EmageSentence.unity`.
 
-The configured local model interpreter is already installed on this Mac. Unity
+Sentence generation now uses **Kokoro Puck**, the selected male voice. **Load
+example** plays a prepared Puck speech/body clip; **Generate & Play** creates a new
+clip from your sentence. See [Kokoro speech integration](docs/kokoro_speech_motion.md).
+
+The configured local model interpreters are already installed on this Mac. Unity
 uses it automatically. Controls, prerequisites and saved outputs are documented
 in [the sentence-scene guide](emage_face_test/docs/SENTENCE_SCENE.md).
+
+The same scene supports **body-only real-robot playback** using **Enable robot
+output**. It shares the saved Joint Check calibration, validates clips against
+physical limits, and coordinates body commands with Unity speech playback.
+Hardware output starts disabled. See [body hardware playback](docs/body_hardware_playback.md)
+for controls, calibration, timing and offline validation.
+
+Speech currently plays through the Mac/Unity output. Robot-speaker integration was
+stopped after finding a mismatch between the supplied manual and the installed
+controller; see the [speaker investigation](docs/robot_speaker_investigation_2026-12-24.md).
+
+An isolated [Qwen3-TTS benchmark](docs/qwen_tts_benchmark.md) records local expressive
+speech generation timings and sample WAVs on this M5 Mac. Benchmarks do not connect
+to the robot.
+The [Kokoro benchmark](docs/kokoro_tts_benchmark.md) compares a lighter local model
+against Qwen and Samantha and includes three English voice samples.
 
 ## Check the real robot against Unity
 
@@ -35,6 +55,7 @@ records the saved calibration, robot configuration, implementation decisions and
 | `emage_face_test/config/` | Model-download manifest, posture offsets and idle clip |
 | `motion_tracking/` | Existing MediaPipe-to-CommU tracking and facial mapping |
 | `simulation/unity/commu/Assets/CommU/SpeechMotion/src/` | Scene coordinator, shared rig/preview, process, playback, video and UI services |
+| `simulation/unity/commu/Assets/CommU/Hardware/` | Shared robot calibration, HTTP commands, body clip validation and dispatch |
 | `tests/` | Framework unit tests and optional Unity integration checks |
 
 See [the architecture guide](docs/architecture/speech_motion.md) and

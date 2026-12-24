@@ -46,6 +46,18 @@ class RuntimePaths:
     def posture_profile(self) -> Path:
         return self.legacy_tools / "config/posture_offsets.json"
 
+    @property
+    def kokoro_interpreter(self) -> Path:
+        return self.project_root / ".venv-kokoro-tts/bin/python"
+
+    @property
+    def kokoro_model(self) -> Path:
+        return self.assets / "kokoro_82m_bf16"
+
+    @property
+    def speech_sessions(self) -> Path:
+        return self.project_root / "outputs/emage_sentence/.speech_sessions"
+
 
 @dataclass(frozen=True)
 class MotionSettings:

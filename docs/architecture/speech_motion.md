@@ -12,7 +12,8 @@ Git snapshot and archived weights.
 flowchart TD
     CLI[CLI: configuration, signals, errors] --> Pipeline[MotionPipeline]
     Pipeline --> Audio[SpeechAudioService]
-    Audio --> TTS[SpeechSynthesizer / macOS adapter]
+    Audio --> TTS[SpeechSynthesizer / Kokoro Puck client]
+    TTS --> SpeechWorker[Owned resident Kokoro worker]
     Audio --> Timing[AudioPreprocessor]
     Pipeline --> Pool[ParallelWorkerPool]
     Pool --> Body[BodyMotionWorker]
@@ -34,6 +35,8 @@ The Python application lives in `commu_motion/src/`:
 | `contracts.py` | Immutable typed request/data objects and JSON request validation |
 | `configuration.py` | Explicit project paths and fixed model/timeline settings |
 | `audio.py` | WAV/TTS adapters, resampling, padding and frame alignment |
+| `kokoro.py` | Lightweight client for the isolated Kokoro speech runtime |
+| `kokoro_runtime.py` | Local Puck model, pronunciation, generation and private session request/reply handling |
 | `models.py` | Lazy EMAGE adapter; no model loading at import time |
 | `posture.py` | Constant source-pose calibration and application |
 | `kinematics.py` | Pure geometric functions and bounded grid IK |
@@ -63,6 +66,7 @@ serialized Inspector field names and public playback commands. It coordinates:
 | Class | Owns |
 | --- | --- |
 | `GenerationSession` | Python process, request, logs, status polling and cancellation |
+| `KokoroSpeechSession` | Play-session ownership of the resident Puck worker, readiness, logs and teardown |
 | `SynchronizedPlayback` | Speech audio, DSP clock, initial pose transition, pause/replay/seek |
 | `FacialPreview` | Video preparation, current-clip readiness and RenderTexture lifetime |
 | `SentenceControlPanel` | Presentation, input controls and cached GUI styles |
@@ -75,11 +79,35 @@ Inspector inputs are retained for existing serialized scenes and scripts;
 runtime state is private and exposed through read-only properties.
 
 The shared robot rig, point shader and generated-motion preview also live here.
+
+New sentence requests use Kokoro Puck (`am_puck`, American English, speed 1.0).
+The speech runtime is registered in its own `.venv-kokoro-tts` environment. The
+EMAGE coordinator sends text through a private directory under the project's
+ignored speech outputs; no network listener is started. One model stays loaded
+between jobs and shuts down with the Unity owner. Job cancellation discards its
+late speech reply without stopping the shared voice. CLI calls without a session
+use a one-shot subprocess in the job's process group. Native 24 kHz speech is
+preserved and a 16 kHz copy supplies both EMAGE and Unity playback. See
+[Kokoro integration](../kokoro_speech_motion.md) for request fields and lifecycle.
 `MotionPriorRig` and `DirectIkComparison` retain their historical class names and
 script GUIDs for compatibility. Standalone ACE catalogs, comparison playback,
 motion-prior collectors and legacy scene menu entries have been removed.
 
 ## Isolated hardware joint comparison
+
+The speech-motion scene now also supports body-only hardware playback, described
+in [body hardware playback](../body_hardware_playback.md). Shared services live in
+`Assets/CommU/Hardware/Runtime/`: `CommUHardwareProfile` owns saved calibration,
+`BodyMotionPlan` validates and converts the complete nine-channel clip, and
+`HardwareBodyPlayback` owns preparation, timed sparse HTTP commands and failure
+state. The moved `CommUJointProfile`, transport and command classes retain their
+`CommU.JointCheck` namespace and existing script GUIDs for compatibility.
+
+Both scenes reference `Hardware/Config/Commu094.asset`, migrated exactly from
+the accepted Joint Check calibration. Runtime edits use copies. Generation and
+the 14-channel job format are unchanged; hardware mode uses body-only generation
+and sends no facial joint targets. `SynchronizedPlayback` coordinates the body
+adapter with the existing DSP clock and owns pause/seek/startup transitions.
 
 `Assets/Scenes/CommUJointCheck.unity` is opened through **CommU → Hardware → Open
 Joint Check**. Its services live under `Assets/CommU/JointCheck/`: `CommUJointProfile`

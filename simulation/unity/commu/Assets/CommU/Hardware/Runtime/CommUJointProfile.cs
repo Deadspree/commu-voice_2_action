@@ -20,6 +20,8 @@ public sealed class CommUJointProfile
 
     public float ToUnity(float hardwareAngle) => (hardwareAngle + offset) * direction;
 
+    public float ToHardware(float unityAngle) => unityAngle / direction - offset;
+
     public float CommandSpeed(float desiredSpeed)
     {
         if (!Finite(desiredSpeed) || desiredSpeed <= 0 || !Finite(hardwareSpeedScale) ||

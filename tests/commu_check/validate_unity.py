@@ -12,6 +12,11 @@ from pathlib import Path
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--body-playback",
+        action="store_true",
+        help="Check speech/body hardware integration with fake HTTP.",
+    )
+    parser.add_argument(
         "--unity",
         type=Path,
         default=Path("/Applications/Unity/Hub/Editor/6000.5.5f1/Unity.app/Contents/MacOS/Unity"),
@@ -39,9 +44,11 @@ def main():
         )
     }
     (clone / "Packages/manifest.json").write_text(json.dumps(manifest, indent=2))
+    harness = (
+        "HardwareBodyPlaybackValidation" if args.body_playback else "CommUJointCheckValidation"
+    )
     shutil.copy2(
-        root / "tests/unity/CommUJointCheckValidation.cs",
-        clone / "Assets/CommU/JointCheck/Editor/CommUJointCheckValidation.cs",
+        root / f"tests/unity/{harness}.cs", clone / f"Assets/CommU/JointCheck/Editor/{harness}.cs"
     )
     environment = {}
     for key, value in os.environb.items():
@@ -53,6 +60,7 @@ def main():
         LANG="en_US.UTF-8",
         LC_ALL="en_US.UTF-8",
         COMMU_JOINT_CHECK_OUTPUT=str(folder / "results"),
+        COMMU_BODY_ROOT=str(root),
     )
     command = [
         str(args.unity),
@@ -60,7 +68,7 @@ def main():
         "-projectPath",
         str(clone),
         "-executeMethod",
-        "CommUJointCheckValidation.Run",
+        f"{harness}.Run",
         "-screen-width",
         "1440",
         "-screen-height",

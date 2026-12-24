@@ -1,4 +1,5 @@
 using System.IO;
+using CommU.Hardware;
 using CommU.JointCheck;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -27,8 +28,12 @@ public static class CommUJointCheckSetup
         var check = new GameObject("CommU simulation and hardware joint check")
                         .AddComponent<CommUJointCheck>();
         check.robotPrefab = prefab;
-        check.joints =
-            CommUJointProfile.CreateDefaults(prefab.GetComponentInChildren<CS_TestRotateBones>());
+        check.hardwareProfile = AssetDatabase.LoadAssetAtPath<CommUHardwareProfile>(
+            "Assets/CommU/Hardware/Config/Commu094.asset");
+        check.joints = check.hardwareProfile
+                           ? check.hardwareProfile.CopyJoints()
+                           : CommUJointProfile.CreateDefaults(
+                                 prefab.GetComponentInChildren<CS_TestRotateBones>());
         Directory.CreateDirectory("Assets/Scenes");
         EditorSceneManager.SaveScene(check.gameObject.scene, ScenePath);
         AssetDatabase.SaveAssets();

@@ -4,7 +4,7 @@ import sys
 import time
 from pathlib import Path
 
-from .audio import MacOsSpeechSynthesizer, SpeechAudioService
+from .audio import LocalSpeechSynthesizer, SpeechAudioService
 from .configuration import RuntimePaths
 from .contracts import JsonObject, MotionRequest
 from .export import RobotClipAssembler
@@ -26,7 +26,7 @@ class MotionPipeline:
         self.audio = (
             audio
             if audio is not None
-            else SpeechAudioService(MacOsSpeechSynthesizer(ToolRunner(paths.project_root)))
+            else SpeechAudioService(LocalSpeechSynthesizer(paths, ToolRunner(paths.project_root)))
         )
         self.workers = workers if workers is not None else ParallelWorkerPool()
         self.assembler = assembler if assembler is not None else RobotClipAssembler(paths)

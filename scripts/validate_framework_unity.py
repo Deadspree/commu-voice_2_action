@@ -26,6 +26,8 @@ def main():
         root / "outputs/emage_sentence/audio2face_example_20261215/speech_raw.wav",
         root / "outputs/emage_sentence/upright_greeting_20261222/result.json",
         root / ".venv-emage/bin/python",
+        root / ".venv-kokoro-tts/bin/python",
+        root / "emage_face_test/assets/kokoro_82m_bf16/voices/am_puck.safetensors",
     ]
     missing = [str(path) for path in required if not path.is_file()]
     if missing:

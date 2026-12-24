@@ -1,5 +1,13 @@
 # CommU hardware integration handoff — 2026-12-24
 
+Subsequent integration: the speech scene now reuses the calibrated body transport.
+See [body hardware playback](body_hardware_playback.md) for the current implementation.
+Kokoro Puck is now the sentence scene's default voice; see
+[Kokoro integration](kokoro_speech_motion.md). Audio still plays through Unity/Mac.
+The subsequent [robot-speaker investigation](robot_speaker_investigation_2026-12-24.md)
+was stopped at the user's request without deployment.
+The outcome/history below describes the earlier Joint Check work.
+
 This records the outcome of the robot-control discussion and implementation.
 The saved scene and source files were checked against this summary on 2026-12-24.
 User-reported physical observations are distinguished from source inspection and
@@ -17,9 +25,9 @@ offline tests. No SSH password is stored here.
   sit farther inward/closer to the torso, immediately when startup motion ends.
   Its exact cause is unconfirmed. The user accepted this as good enough; no
   further offset, mesh or torque tuning was requested.
-- The EMAGE speech-motion scene is **not yet connected to real-robot playback**.
-  The hardware implementation currently belongs to the Joint Check scene and
-  Python checker. Do not describe the full speech-to-real-robot flow as complete.
+- At the time of this earlier Joint Check work, the EMAGE scene was not connected
+  to physical playback. It now supports calibrated body output as linked above;
+  robot-speaker output remains unimplemented.
 
 ## Locations and connection
 

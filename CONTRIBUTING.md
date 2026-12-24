@@ -53,9 +53,19 @@ Format C# with the pinned clang-format version using the root `.clang-format`:
 ```sh
 clang-format -i simulation/unity/commu/Assets/CommU/SpeechMotion/src/*.cs \
   simulation/unity/commu/Assets/CommU/SpeechMotion/src/Editor/EmageSentenceSetup.cs \
+  simulation/unity/commu/Assets/CommU/Hardware/Runtime/*.cs \
+  simulation/unity/commu/Assets/CommU/JointCheck/Runtime/*.cs \
+  simulation/unity/commu/Assets/CommU/JointCheck/Editor/*.cs \
+  tests/unity/HardwareBodyPlaybackValidation.cs \
   tests/unity/FrameworkPlaybackValidation.cs
 ```
 
 Changes to the job protocol, playback timing, rendering lifecycle or worker
 cancellation also require the optional real Unity integration check when local
 assets are available: `python scripts/validate_framework_unity.py`.
+
+Hardware mapping/transport changes also require the isolated fake-HTTP checks:
+`python3 tests/commu_check/validate_unity.py` and
+`python3 tests/commu_check/validate_unity.py --body-playback`. These never send
+commands to the physical robot. The body check uses the existing upright example
+WAV/clip but does not run model generation.

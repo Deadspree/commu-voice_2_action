@@ -10,7 +10,7 @@ public readonly struct SentencePanelLayout
     public float Height { get; }
     public bool WideControls => Width >= 1000;
     public bool WrapOptions => Width < 610;
-    public float ControlsHeight => (WideControls ? 362 : WrapOptions ? 530 : 474) + 56;
+    public float ControlsHeight => (WideControls ? 362 : WrapOptions ? 530 : 474) + 112;
     public float FooterHeight => Width >= 900 ? 96 : 134;
 
     public SentencePanelLayout(int screenWidth, int screenHeight)

@@ -27,6 +27,7 @@ public class DirectIkComparison : MonoBehaviour
     public bool externalPlayback;
     public bool excludeHeadMotion;
     public bool armsOnly;
+    public bool bodyOnly;
     public MotionPriorRig RobotRig
     {
         get {
@@ -216,6 +217,8 @@ public class DirectIkComparison : MonoBehaviour
         {
             angles[6] = angles[7] = angles[8] = 0;
         }
+        if (bodyOnly)
+            Array.Clear(angles, 9, 5);
         rig.controller.ApplyExternalPose(angles);
         foreach (int j in shown)
         {
