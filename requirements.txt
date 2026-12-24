@@ -39,3 +39,13 @@ PyYAML>=6.0,<7
 websockets>=14,<18
 google-genai>=2.25,<3
 scipy>=1.11,<2
+
+# EMAGE face rendering test (playback needs only the Python standard library)
+smplx==0.1.28
+trimesh
+pyrender==0.1.45
+pyglet<2
+imageio-ffmpeg
+librosa
+huggingface-hub<1
+einops

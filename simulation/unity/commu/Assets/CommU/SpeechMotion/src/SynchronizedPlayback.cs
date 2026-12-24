@@ -1,0 +1,167 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace CommU.SpeechMotion
+{
+/// <summary>Owns audio/DSP timing, initial pose transitions, seeking and replay.</summary>
+public sealed class SynchronizedPlayback : IDisposable
+{
+    private static readonly float[] JointSpeeds = { 45, 45, 90, 90, 90, 90, 30, 30, 30 };
+    private readonly MonoBehaviour host;
+    private readonly DirectIkComparison preview;
+    private readonly FacialPreview facial;
+    private readonly AudioSource speech;
+    private readonly Action<string> setStatus;
+    private Coroutine transition;
+    private double startDsp;
+    private float startOffset;
+
+    public float Position { get; private set; }
+    public bool IsPlaying { get; private set; }
+    public bool IsPreparing { get; private set; }
+    public bool HasAudio => speech && speech.clip;
+    public string Error { get; private set; }
+
+    public SynchronizedPlayback(MonoBehaviour host, DirectIkComparison preview,
+                                FacialPreview facial, Action<string> setStatus)
+    {
+        this.host = host;
+        this.preview = preview;
+        this.facial = facial;
+        this.setStatus = setStatus;
+        speech = host.gameObject.AddComponent<AudioSource>();
+        speech.playOnAwake = false;
+        speech.spatialBlend = 0;
+    }
+
+    public IEnumerator LoadAudio(string path)
+    {
+        Error = null;
+        using (var request =
+                   UnityWebRequestMultimedia.GetAudioClip(new Uri(path).AbsoluteUri, AudioType.WAV))
+        {
+            yield return request.SendWebRequest();
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                Error = "Cannot load generated speech: " + request.error;
+                yield break;
+            }
+            if (speech.clip)
+                UnityEngine.Object.Destroy(speech.clip);
+            speech.clip = DownloadHandlerAudioClip.GetContent(request);
+        }
+        if (Mathf.Abs(speech.clip.length - preview.Duration) > .04f)
+        {
+            Error = "Speech and motion durations disagree.";
+            yield break;
+        }
+        Position = 0;
+    }
+
+    public void Tick()
+    {
+        if (!IsPlaying)
+            return;
+        Position = Mathf.Clamp(startOffset + (float)(AudioSettings.dspTime - startDsp), startOffset,
+                               preview.Duration);
+        preview.SetFrame(Mathf.RoundToInt(Position * preview.Clip.hz));
+        facial.Synchronize(Position);
+        if (Position < preview.Duration)
+            return;
+        speech.Stop();
+        facial.Pause();
+        facial.Seek(Position);
+        IsPlaying = false;
+        setStatus("Playback finished. Replay, or enter another sentence.");
+    }
+
+    public void Play()
+    {
+        if (!HasAudio)
+            return;
+        speech.Stop();
+        speech.time = Mathf.Min(Position, Mathf.Max(0, speech.clip.length - .001f));
+        startOffset = Position;
+        startDsp = AudioSettings.dspTime + .1;
+        speech.PlayScheduled(startDsp);
+        facial.Play(Position);
+        IsPlaying = true;
+        setStatus("Playing speech and EMAGE motion.");
+    }
+
+    public void Pause()
+    {
+        if (IsPlaying)
+            Position = Mathf.Clamp(startOffset + (float)(AudioSettings.dspTime - startDsp),
+                                   startOffset, preview.Duration);
+        IsPlaying = false;
+        if (speech)
+            speech.Stop();
+        facial.Pause();
+    }
+
+    public void Replay()
+    {
+        if (!HasAudio)
+            return;
+        Pause();
+        CancelTransition();
+        Position = 0;
+        transition = host.StartCoroutine(TransitionToStart());
+    }
+
+    public void Seek(float time)
+    {
+        Pause();
+        CancelTransition();
+        Position = Mathf.Clamp(time, 0, preview.Duration);
+        preview.SetFrame(Mathf.RoundToInt(Position * preview.Clip.hz));
+        facial.Seek(Position);
+    }
+
+    public void CancelTransition()
+    {
+        if (transition != null)
+            host.StopCoroutine(transition);
+        transition = null;
+        IsPreparing = false;
+    }
+
+    private IEnumerator TransitionToStart()
+    {
+        IsPreparing = true;
+        setStatus("Moving CommU to the starting pose…");
+        var start = (float[])preview.RobotRig.controller.JointAngles.Clone();
+        var goal = (float[])preview.Clip.frames[0].angles.Clone();
+        if (preview.excludeHeadMotion)
+            goal[6] = goal[7] = goal[8] = 0;
+        float duration = .35f;
+        for (int i = 0; i < JointSpeeds.Length; i++)
+            duration = Mathf.Max(duration, 1.5f * Mathf.Abs(goal[i] - start[i]) / JointSpeeds[i]);
+        float began = Time.unscaledTime;
+        while (Time.unscaledTime - began < duration)
+        {
+            float t = Mathf.SmoothStep(0, 1, (Time.unscaledTime - began) / duration);
+            var pose = new float[14];
+            for (int i = 0; i < pose.Length; i++)
+                pose[i] = Mathf.Lerp(start[i], goal[i], t);
+            preview.RobotRig.controller.ApplyExternalPose(pose);
+            yield return null;
+        }
+        preview.SetFrame(0);
+        IsPreparing = false;
+        transition = null;
+        Play();
+    }
+
+    public void Dispose()
+    {
+        CancelTransition();
+        Pause();
+        if (speech && speech.clip)
+            UnityEngine.Object.Destroy(speech.clip);
+    }
+}
+}

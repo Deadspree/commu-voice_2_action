@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1440pt" height="810pt" viewBox="0 0 1440 810" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-21T22:23:47.641240</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 810 
+L 1440 810 
+L 1440 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 68.4 509.04 
+L 1371.6 509.04 
+Q 1383.84 509.04 1383.84 496.8 
+L 1383.84 252 
+Q 1383.84 239.76 1371.6 239.76 
+L 68.4 239.76 
+Q 56.16 239.76 56.16 252 
+L 56.16 496.8 
+Q 56.16 509.04 68.4 509.04 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #f2f7fd; stroke: #2167ae; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 239.4 144 
+L 282.96 144 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #8090a0; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 522 144 
+L 565.56 144 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #8090a0; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 1135.8 144 
+L 874.44 144 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #8090a0; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 720 179.64 
+L 720 212.4 
+L 266.4 212.4 
+L 266.4 310.32 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #2167ae; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 456.84 370.8 
+L 529.56 370.8 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #2167ae; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 910.44 370.8 
+L 983.16 370.8 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #2167ae; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 1173.6 429.84 
+L 1173.6 526.32 
+L 720 526.32 
+L 720 554.4 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #2167ae; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 720 633.24 
+L 720 681.12 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #152b41; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 838.8 179.64 
+L 838.8 196.56 
+L 1404 196.56 
+L 1404 723.6 
+L 1046.16 723.6 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke-dasharray: 5.4,4.05; stroke-dashoffset: 0; stroke: #526578; stroke-width: 1.35"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 29px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b41" x="57.6" y="47.134336" transform="rotate(-0 57.6 47.134336)">Speech-driven body motion for CommU</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526578" x="57.6" y="76.191875" transform="rotate(-0 57.6 76.191875)">Current local pipeline  |  Human motion generation → robot retargeting → synchronized playback</text>
+   </g>
+   <g id="patch_3">
+    <path d="M 241.401995 144 
+Q 261.180348 144 279.169848 144 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #8090a0; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 272.369848 140.6 
+L 279.169848 144 
+L 272.369848 147.4 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #8090a0; stroke: #8090a0; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 524.001995 144 
+Q 543.780348 144 561.769848 144 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #8090a0; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 554.969848 140.6 
+L 561.769848 144 
+L 554.969848 147.4 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #8090a0; stroke: #8090a0; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 1133.801993 144 
+Q 1005.120278 144 878.227417 144 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #8090a0; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 885.027417 147.4 
+L 878.227417 144 
+L 885.027417 140.6 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #8090a0; stroke: #8090a0; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #2167ae" x="720" y="274.416016" transform="rotate(-0 720 274.416016)">BODY MOTION GENERATION AND RETARGETING</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 266.4 214.39916 
+Q 266.4 261.359917 266.4 306.308212 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #2167ae; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 269.8 299.508212 
+L 266.4 306.308212 
+L 263 299.508212 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #2167ae; stroke: #2167ae; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 458.841753 370.8 
+Q 493.201653 370.8 525.549092 370.8 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #2167ae; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 518.749092 367.4 
+L 525.549092 370.8 
+L 518.749092 374.2 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #2167ae; stroke: #2167ae; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 912.441753 370.8 
+Q 946.801653 370.8 979.149092 370.8 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #2167ae; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 972.349092 367.4 
+L 979.149092 370.8 
+L 972.349092 374.2 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #2167ae; stroke: #2167ae; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #2167ae" x="720" y="478.636875" transform="rotate(-0 720 478.636875)">9 body control channels: torso (2) + arms (4) + head (3)</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 720 528.318369 
+Q 720 540.357882 720 550.384933 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #2167ae; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 723.4 543.584933 
+L 720 550.384933 
+L 716.6 543.584933 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #2167ae; stroke: #2167ae; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 720 635.241819 
+Q 720 657.179844 720 677.105409 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #152b41; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 723.4 670.305409 
+L 720 677.105409 
+L 716.6 670.305409 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #152b41; stroke: #152b41; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 1401.998835 723.6 
+Q 1225.079834 723.6 1049.670179 723.6 
+" clip-path="url(#p2348a86cb2)" style="fill: none; stroke: #526578; stroke-width: 1.35; stroke-linecap: round"/>
+    <path d="M 1056.470179 727 
+L 1049.670179 723.6 
+L 1056.470179 720.2 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #526578; stroke: #526578; stroke-width: 1.35; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #526578" transform="translate(1419.602344 352.335938) rotate(-270)">Speech audio for playback</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526578" x="57.6" y="796.557656" transform="rotate(-0 57.6 796.557656)">Arms-only mode holds torso and head joints neutral.</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #526578" x="1382.4" y="796.557656" transform="rotate(-0 1382.4 796.557656)">Generation completes before playback begins.</text>
+   </g>
+   <g id="patch_12">
+    <path d="M 63 179.64 
+L 232.2 179.64 
+Q 240.84 179.64 240.84 171 
+L 240.84 117 
+Q 240.84 108.36 232.2 108.36 
+L 63 108.36 
+Q 54.36 108.36 54.36 117 
+L 54.36 171 
+Q 54.36 179.64 63 179.64 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #ffffff; stroke: #152b41; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 291.6 179.64 
+L 514.8 179.64 
+Q 523.44 179.64 523.44 171 
+L 523.44 117 
+Q 523.44 108.36 514.8 108.36 
+L 291.6 108.36 
+Q 282.96 108.36 282.96 117 
+L 282.96 171 
+Q 282.96 179.64 291.6 179.64 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #ffffff; stroke: #152b41; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 574.2 179.64 
+L 865.8 179.64 
+Q 874.44 179.64 874.44 171 
+L 874.44 117 
+Q 874.44 108.36 865.8 108.36 
+L 574.2 108.36 
+Q 565.56 108.36 565.56 117 
+L 565.56 171 
+Q 565.56 179.64 574.2 179.64 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #ffffff; stroke: #152b41; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 1143 179.64 
+L 1355.4 179.64 
+Q 1364.04 179.64 1364.04 171 
+L 1364.04 117 
+Q 1364.04 108.36 1355.4 108.36 
+L 1143 108.36 
+Q 1134.36 108.36 1134.36 117 
+L 1134.36 171 
+Q 1134.36 179.64 1143 179.64 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #ffffff; stroke: #152b41; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 84.6 429.84 
+L 448.2 429.84 
+Q 456.84 429.84 456.84 421.2 
+L 456.84 320.4 
+Q 456.84 311.76 448.2 311.76 
+L 84.6 311.76 
+Q 75.96 311.76 75.96 320.4 
+L 75.96 421.2 
+Q 75.96 429.84 84.6 429.84 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #ffffff; stroke: #2167ae; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 538.2 429.84 
+L 901.8 429.84 
+Q 910.44 429.84 910.44 421.2 
+L 910.44 320.4 
+Q 910.44 311.76 901.8 311.76 
+L 538.2 311.76 
+Q 529.56 311.76 529.56 320.4 
+L 529.56 421.2 
+Q 529.56 429.84 538.2 429.84 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #ffffff; stroke: #2167ae; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 991.8 429.84 
+L 1355.4 429.84 
+Q 1364.04 429.84 1364.04 421.2 
+L 1364.04 320.4 
+Q 1364.04 311.76 1355.4 311.76 
+L 991.8 311.76 
+Q 983.16 311.76 983.16 320.4 
+L 983.16 421.2 
+Q 983.16 429.84 991.8 429.84 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #ffffff; stroke: #2167ae; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 403.2 633.24 
+L 1036.8 633.24 
+Q 1045.44 633.24 1045.44 624.6 
+L 1045.44 563.4 
+Q 1045.44 554.76 1036.8 554.76 
+L 403.2 554.76 
+Q 394.56 554.76 394.56 563.4 
+L 394.56 624.6 
+Q 394.56 633.24 403.2 633.24 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #ffffff; stroke: #152b41; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 403.2 765.36 
+L 1036.8 765.36 
+Q 1045.44 765.36 1045.44 756.72 
+L 1045.44 690.48 
+Q 1045.44 681.84 1036.8 681.84 
+L 403.2 681.84 
+Q 394.56 681.84 394.56 690.48 
+L 394.56 756.72 
+Q 394.56 765.36 403.2 765.36 
+z
+" clip-path="url(#p2348a86cb2)" style="fill: #f4f6f8; stroke: #152b41; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #152b41" x="147.6" y="148.416016" transform="rotate(-0 147.6 148.416016)">Input sentence</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #152b41" x="403.2" y="136.89668" transform="rotate(-0 403.2 136.89668)">Text-to-speech</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526578" x="403.2" y="162.899375" transform="rotate(-0 403.2 162.899375)">macOS Samantha</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #152b41" x="720" y="137.156484" transform="rotate(-0 720 137.156484)">Prepared speech audio</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526578" x="720" y="161.543125" transform="rotate(-0 720 161.543125)">Mono, 16 kHz · aligned duration</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #152b41" x="1249.2" y="136.89668" transform="rotate(-0 1249.2 136.89668)">WAV recording</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526578" x="1249.2" y="161.543125" transform="rotate(-0 1249.2 161.543125)">Alternative audio input</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 21px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #2167ae" x="266.4" y="351.055078" transform="rotate(-0 266.4 351.055078)">EMAGE</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 15px; font-family: 'DejaVu Sans'; fill: #526578" transform="translate(172.913672 384.974063)">Speech → human motion</text>
+    <text style="font-size: 15px; font-family: 'DejaVu Sans'; fill: #526578" transform="translate(184.594922 405.224063)">SMPL-X joint rotations</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 19px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #2167ae" x="720" y="350.536289" transform="rotate(-0 720 350.536289)">Kinematic target mapping</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; fill: #526578" transform="translate(601.449531 385.373125)">Forward kinematics · local targets</text>
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; fill: #526578" transform="translate(613.427187 404.273125)">Part-wise length normalization</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 19px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #2167ae" x="1173.6" y="350.536289" transform="rotate(-0 1173.6 350.536289)">Direct inverse kinematics</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; fill: #526578" transform="translate(1077.517344 385.373125)">Search allowed joint angles</text>
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; fill: #526578" transform="translate(1077.91 404.273125)">Apply per-joint speed limits</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #152b41" x="720" y="587.676094" transform="rotate(-0 720 587.676094)">Validate &amp; prepare motion clip</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526578" x="720" y="611.819062" transform="rotate(-0 720 611.819062)">Check timing, finite angles and joint limits · 30 Hz</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 21px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #152b41" x="720" y="717.535898" transform="rotate(-0 720 717.535898)">Unity · CommU motion playback</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526578" x="720" y="741.419062" transform="rotate(-0 720 741.419062)">Speech + 9 body channels · shared playback clock</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2348a86cb2">
+   <rect x="0" y="0" width="1440" height="810"/>
+  </clipPath>
+ </defs>
+</svg>

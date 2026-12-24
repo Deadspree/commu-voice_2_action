@@ -1,0 +1,9 @@
+# Minimal Linux/CUDA dependencies for robot_motion_prior only.
+# CUDA build matches the repository's pinned PyTorch; no Unity/MediaPipe packages.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+numpy==2.4.6
+scipy>=1.11,<2
+PyYAML>=6.0,<7
+matplotlib
+tensorboard

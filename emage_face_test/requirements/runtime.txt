@@ -1,0 +1,18 @@
+numpy
+opencv-contrib-python
+mediapipe
+torch
+torchvision
+smplx==0.1.28
+trimesh
+pyrender==0.1.45
+imageio-ffmpeg
+librosa
+transformers==4.44.2
+huggingface-hub<1
+pyglet<2
+einops
+omegaconf
+
+# Official NVIDIA Audio2Face ONNX model, CPU backend on Apple Silicon
+onnxruntime==1.32.0

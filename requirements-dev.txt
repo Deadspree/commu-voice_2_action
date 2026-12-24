@@ -1,0 +1,5 @@
+# Run from the repository root in the active Conda environment.
+# Register both local src packages and install the pinned quality tools.
+-e ./commu_motion --config-settings editable_mode=strict
+-e ./emage_face_test --config-settings editable_mode=strict
+-e .[dev]

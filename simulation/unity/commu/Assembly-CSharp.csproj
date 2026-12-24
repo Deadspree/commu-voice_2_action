@@ -43,7 +43,7 @@
     <UnityVersion>6000.5.5f1</UnityVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Analyzer Include="/Users/lequangminh/.vscode/extensions/visualstudiotoolsforunity.vstuc-1.3.2/Analyzers/Microsoft.Unity.Analyzers.dll" />
+    <Analyzer Include="/Users/lequangminh/.vscode/extensions/visualstudiotoolsforunity.vstuc-1.3.3/Analyzers/Microsoft.Unity.Analyzers.dll" />
     <Analyzer Include="/Applications/Unity/Hub/Editor/6000.5.5f1/Unity.app/Contents/Resources/BuildPipeline/Unity.SourceGenerators/Unity.SourceGenerators.dll" />
     <Analyzer Include="/Applications/Unity/Hub/Editor/6000.5.5f1/Unity.app/Contents/Resources/BuildPipeline/Unity.SourceGenerators/Unity.Properties.SourceGenerator.dll" />
     <Analyzer Include="/Applications/Unity/Hub/Editor/6000.5.5f1/Unity.app/Contents/Resources/BuildPipeline/Unity.SourceGenerators/Unity.UIToolkit.SourceGenerator.dll" />
@@ -57,25 +57,44 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets/CommU/Conversation/CS/SpeechMotionPlayer.cs" />
+    <Compile Include="Assets/CommU/MotionPrior/src/MotionPriorTrajectory.cs" />
     <Compile Include="Assets/CommU/CS/CS_CommU.cs" />
     <Compile Include="Assets/CommU/Conversation/CS/ConversationProtocol.cs" />
+    <Compile Include="Assets/CommU/MotionPrior/src/EmageSentencePlayer.cs" />
     <Compile Include="Assets/CommU/CS/CS_RandomMotion.cs" />
+    <Compile Include="Assets/CommU/MotionPrior/src/DirectIkComparison.cs" />
     <Compile Include="Assets/CommU/CS/CommUSyudou.cs" />
     <Compile Include="Assets/CommU/Conversation/CS/MicrophoneCapture.cs" />
+    <Compile Include="Assets/CommU/MotionPrior/src/AceHumanComparison.cs" />
+    <Compile Include="Assets/CommU/SpeechMotion/src/SentencePanelLayout.cs" />
     <Compile Include="Assets/DataCollect/CS/DataCollectorBase.cs" />
     <Compile Include="Assets/CommU/Conversation/CS/ConversationClient.cs" />
+    <Compile Include="Assets/CommU/SpeechMotion/src/SentenceControlPanel.cs" />
+    <Compile Include="Assets/CommU/SpeechMotion/src/SynchronizedPlayback.cs" />
+    <Compile Include="Assets/CommU/SpeechMotion/src/FacialPreview.cs" />
     <Compile Include="Assets/DataCollect/CS/DataCollect.cs" />
     <Compile Include="Assets/CommU/CS/CS_TestRotateBone.cs" />
     <Compile Include="Assets/TutorialInfo/Scripts/Readme.cs" />
     <Compile Include="Assets/CommU/CS/CS_JointLimitDefinition.cs" />
     <Compile Include="Assets/CommU/Comparison/CS/VideoPoseComparison.cs" />
+    <Compile Include="Assets/CommU/SpeechMotion/src/EmageSentenceContracts.cs" />
+    <Compile Include="Assets/CommU/MotionPrior/src/AceKeypointOverlay.cs" />
+    <Compile Include="Assets/CommU/SpeechMotion/src/GenerationSession.cs" />
     <Compile Include="Assets/CommU/CS/CS_MediaPipeReceiver.cs" />
+    <Compile Include="Assets/CommU/MotionPrior/src/MotionPriorComparison.cs" />
+    <Compile Include="Assets/CommU/MotionPrior/src/MotionPriorCollector.cs" />
     <Compile Include="Assets/CommU/Conversation/CS/ConversationState.cs" />
+    <Compile Include="Assets/CommU/MotionPrior/src/MotionPriorRig.cs" />
     <Compile Include="Assets/CommU/CS/CS_Operation.cs" />
     <Compile Include="Assets/CommU/CS/CS_Target.cs" />
     <Compile Include="Assets/CommU/Comparison/CS/CsvPoseTimeline.cs" />
     <Compile Include="Assets/CommU/CS/CS_TestRotateBones.cs" />
     <Compile Include="Assets/CommU/Conversation/CS/ConversationUI.cs" />
+    <Compile Include="Assets/CommU/MotionPrior/src/AceComparisonViews.cs" />
+    <Compile Include="Assets/CommU/MotionPrior/src/MotionPriorTestbench.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Assets/CommU/MotionPrior/src/DirectIkPoint.shader" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine">
@@ -676,6 +695,18 @@
     </Reference>
     <Reference Include="Mono.Cecil">
       <HintPath>Library/PackageCache/com.unity.nuget.mono-cecil@ecb9724e46ff/Mono.Cecil.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.iOS.Extensions.Xcode">
+      <HintPath>/Applications/Unity/Hub/Editor/6000.5.5f1/PlaybackEngines/iOSSupport/UnityEditor.iOS.Extensions.Xcode.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.iOS.Extensions.Common">
+      <HintPath>/Applications/Unity/Hub/Editor/6000.5.5f1/PlaybackEngines/iOSSupport/UnityEditor.iOS.Extensions.Common.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.Apple.Extensions.Common">
+      <HintPath>/Applications/Unity/Hub/Editor/6000.5.5f1/PlaybackEngines/iOSSupport/UnityEditor.Apple.Extensions.Common.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="UnityEditor.iOS.Extensions.Xcode">

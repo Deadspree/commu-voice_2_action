@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "commu-face-tools"
+version = "0.1.0"
+description = "Local EMAGE and Audio2Face rendering and tracking tools"
+requires-python = ">=3.11"
+dependencies = ["commu-motion==0.1.0"]
+
+[tool.setuptools]
+packages = ["emage_face_test"]
+package-dir = {"emage_face_test" = "src"}

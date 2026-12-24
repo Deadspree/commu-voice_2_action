@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "commu-motion"
+version = "0.1.0"
+description = "Speech-driven CommU motion generation and retargeting"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26,<3", "scipy>=1.11,<2", "soundfile>=0.12,<1"]
+
+[project.scripts]
+commu-motion = "commu_motion.cli:main"
+
+[tool.setuptools]
+packages = ["commu_motion"]
+package-dir = {"commu_motion" = "src"}

@@ -1,0 +1,50 @@
+{
+  "status": "configured; smoke test required before long run",
+  "prior_checkpoint": "outputs/robot_motion_prior/kl_ablation_20261120T031904Z/beta_0p01/checkpoints/best.pt",
+  "prior_sha256": "66cc4f87d7f7dce0d70281ba403f0f3a06f14c95ddef91111f676c525bd8dca8",
+  "prior_frozen": true,
+  "human_dataset": "haiyangliu0/BEAT2",
+  "dataset_revision": "8689ecb43513ba31964fd60e0ca69be02d3b0872",
+  "human_pelvis_frame": "full_rotation",
+  "human_torso_joint": "Spine3",
+  "end_effector_mapping": {
+    "left_wrist": "left_hand",
+    "right_wrist": "right_hand",
+    "head": "head"
+  },
+  "ground_root": false,
+  "paper": {
+    "url": "https://easypapersniper.github.io/projects/ACE/ACE_paper.pdf",
+    "generator_hidden": [
+      512,
+      512,
+      512
+    ],
+    "generator_activation": "LeakyReLU",
+    "discriminator_hidden": [
+      512,
+      512,
+      512
+    ],
+    "discriminator_activation": "SiLU",
+    "latent_dimension": 32,
+    "discriminator_objective": "logistic BCE plus real-sample probability gradient penalty",
+    "gradient_penalty_weight": 0.1,
+    "gradient_penalty_multiplier": "weight / 2",
+    "generator_objective": "non-saturating logistic adversarial loss plus feature Euclidean norm",
+    "optimizer": "Adam"
+  },
+  "proposed_unreported_settings": {
+    "learning_rate": 0.0001,
+    "adam_betas": [
+      0.9,
+      0.999
+    ],
+    "batch_size": 64,
+    "adversarial_weight": 1.0,
+    "feature_weight": 10.0,
+    "sequence_steps": 8,
+    "feedback": "predicted full state; detach between optimizer steps",
+    "leaky_relu_slope": 0.01
+  }
+}

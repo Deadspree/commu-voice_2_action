@@ -221,3 +221,31 @@ recording actual applied angles, limitations, and tests. The existing full
 `requirements.txt` includes CUDA training wheels and is not a macOS setup command;
 the tracking-only command above avoids reinstalling the training stack. OpenCV's
 contrib package replaces `opencv-python`; do not install both into one environment.
+
+## EMAGE face visual test
+
+For sentence input, speech generation, EMAGE mocap and synchronized CommU playback in Unity, see [the sentence scene](emage_face_test/docs/SENTENCE_SCENE.md). It also supports recorded WAV input and [NVIDIA Audio2Face facial animation](emage_face_test/docs/AUDIO2FACE.md) through the existing MediaPipe remapper.
+
+See [emage_face_test/README.md](emage_face_test/README.md) for the generated
+EMAGE face video, evaluation with the existing MediaPipe facial mapping, and
+five-joint replay in the Unity MediaPipeTracking scene.
+
+## CommU motion-prior pretraining
+
+See [robot_motion_prior/README.md](robot_motion_prior/README.md) for fixed-base / rotating-torso collection, 40D state preparation, VAE/MANN pretraining, TensorBoard reconstruction evaluation, and Unity playback.
+
+## ACE human-to-CommU GAN
+
+See [ace_retargeting/README.md](ace_retargeting/README.md) for BEAT2 preprocessing,
+frozen-prior GAN training, lab tmux launch/resume, TensorBoard, and Unity export.
+Human coordinates use the full pelvis frame, then rotating Spine3 for wrists/head.
+
+## Speech-to-motion framework architecture
+
+The current EMAGE/Audio2Face-to-CommU application is organized under
+[`commu_motion/src/`](commu_motion/src/). See the
+[architecture guide](docs/architecture/speech_motion.md) for component ownership
+and compatibility, and [CONTRIBUTING.md](CONTRIBUTING.md) for coding standards
+and automated checks. Unity scenes and Python module commands remain supported.
+Use `python -m emage_face_test.<tool>` for the moved tools; see
+[their folder guide](emage_face_test/README.md) for the new layout and setup.

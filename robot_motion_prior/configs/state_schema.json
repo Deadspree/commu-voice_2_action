@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "dimension": 40,
+  "joints": [
+    "body_yaw",
+    "body_pitch",
+    "right_arm_pitch",
+    "right_arm_roll",
+    "left_arm_pitch",
+    "left_arm_roll",
+    "head_pitch",
+    "head_yaw",
+    "head_roll"
+  ],
+  "endpoints": [
+    "left_hand",
+    "right_hand",
+    "head"
+  ],
+  "slices": {
+    "joint_angles": [
+      0,
+      9
+    ],
+    "torso_position": [
+      9,
+      12
+    ],
+    "torso_orientation": [
+      12,
+      16
+    ],
+    "torso_linear_velocity": [
+      16,
+      19
+    ],
+    "torso_angular_velocity": [
+      19,
+      22
+    ],
+    "endpoint_positions": [
+      22,
+      31
+    ],
+    "endpoint_velocities": [
+      31,
+      40
+    ]
+  },
+  "canonical_axes": "X forward, Y left, Z up; right handed",
+  "unity_to_canonical": [
+    [
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0
+    ]
+  ],
+  "quaternion_order": "xyzw",
+  "angle_units": "radians",
+  "source_length_units": "Unity model units, not calibrated metres",
+  "spatial_scaling": "divide positions and linear velocities by neutral base-to-head length",
+  "endpoint_velocity_definition": "time derivative of torso-local coordinates",
+  "markers": [
+    {
+      "name": "base",
+      "parent": "Base_C",
+      "local_position": [
+        0,
+        1.08004,
+        0
+      ],
+      "local_orientation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "torso",
+      "parent": "Body_C",
+      "local_position": [
+        0,
+        2.55,
+        0
+      ],
+      "local_orientation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "Face_C",
+      "local_position": [
+        0,
+        2.15,
+        -0.14
+      ],
+      "local_orientation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "left_hand",
+      "parent": "Arm_L_C",
+      "local_position": [
+        1.53253,
+        -4.38327,
+        0.04293
+      ],
+      "local_orientation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "right_hand",
+      "parent": "Arm_R_C",
+      "local_position": [
+        -1.53253,
+        -4.38327,
+        0.04293
+      ],
+      "local_orientation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "controller_mapping": [
+    "Body_C.euler.x",
+    "Body_C.euler.y",
+    "Arm_R_C.euler.x",
+    "Arm_R_C.euler.z",
+    "Arm_L_C.euler.x",
+    "Arm_L_C.euler.z",
+    "Face_C.euler.x",
+    "Face_C.euler.y",
+    "Face_C.euler.z"
+  ],
+  "channels": [
+    {
+      "name": "joint_angles",
+      "start": 0,
+      "stop": 9,
+      "frame": "actuator coordinates",
+      "units": "radians",
+      "scaling": "none"
+    },
+    {
+      "name": "torso_position",
+      "start": 9,
+      "stop": 12,
+      "frame": "base",
+      "units": "reference lengths",
+      "scaling": "divide by reference_length"
+    },
+    {
+      "name": "torso_orientation",
+      "start": 12,
+      "stop": 16,
+      "frame": "base",
+      "units": "unit quaternion xyzw",
+      "scaling": "none"
+    },
+    {
+      "name": "torso_linear_velocity",
+      "start": 16,
+      "stop": 19,
+      "frame": "base",
+      "units": "reference lengths / second",
+      "scaling": "divide by reference_length"
+    },
+    {
+      "name": "torso_angular_velocity",
+      "start": 19,
+      "stop": 22,
+      "frame": "base",
+      "units": "radians / second",
+      "scaling": "none"
+    },
+    {
+      "name": "endpoint_positions",
+      "start": 22,
+      "stop": 31,
+      "frame": "rotating torso",
+      "units": "reference lengths",
+      "scaling": "divide by reference_length"
+    },
+    {
+      "name": "endpoint_velocities",
+      "start": 31,
+      "stop": 40,
+      "frame": "rotating torso coordinate derivatives",
+      "units": "reference lengths / second",
+      "scaling": "divide by reference_length"
+    }
+  ]
+}

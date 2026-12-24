@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "name": "upright_greeting_v1",
+  "method": "Constant left-multiplied local rotation offsets; no per-frame or per-clip recentering.",
+  "coordinateFrame": "SMPL-X source axes: pelvis-local Y up. Pelvis rotation and translation are retained.",
+  "calibrationGoal": "Upright mean Spine1-to-neck and neck-to-head spans; level head-frame pitch/roll with original mean heading.",
+  "offsets": [
+    {
+      "name": "spine1",
+      "joint": 3,
+      "matrix": [
+        [
+          0.9994810230339768,
+          0.03173373352439996,
+          0.005536673329491774
+        ],
+        [
+          -0.03173373352439996,
+          0.9404133696226782,
+          0.3385493529627881
+        ],
+        [
+          0.005536673329491774,
+          -0.3385493529627881,
+          0.9409323465887014
+        ]
+      ],
+      "axisAngleDegrees": [
+        -19.792149104526565,
+        0.0,
+        -1.8552059841841526
+      ]
+    },
+    {
+      "name": "neck",
+      "joint": 12,
+      "matrix": [
+        [
+          0.9920406211229645,
+          -0.12400860959303012,
+          -0.021846528071209112
+        ],
+        [
+          0.12351950042491155,
+          0.9246799835022121,
+          0.3601525525733906
+        ],
+        [
+          -0.024460970069540594,
+          -0.3599844341873022,
+          0.9326375866788261
+        ]
+      ],
+      "axisAngleDegrees": [
+        -21.164498634934674,
+        0.07683726169058755,
+        7.27473861625661
+      ]
+    },
+    {
+      "name": "head",
+      "joint": 15,
+      "matrix": [
+        [
+          0.9806875434903957,
+          0.1887741654116672,
+          -0.05114935499010377
+        ],
+        [
+          -0.19463461067614823,
+          0.9676729168736226,
+          -0.16039480751022228
+        ],
+        [
+          0.019217449615370863,
+          0.16725262456064963,
+          0.9857267619415925
+        ]
+      ],
+      "axisAngleDegrees": [
+        9.490900335954775,
+        -2.038301735646458,
+        -11.106128495439402
+      ]
+    }
+  ],
+  "calibrationSource": {
+    "file": "outputs/emage_sentence/20261221T145317612Z_1f6a67da/motion.npz",
+    "sha256": "46cb3d44a7a9a04425368acf7d2700d21e3ef031f9853530418ed0a1a3feab28",
+    "frames": 123,
+    "bodyModelSha256": "bdf06146e27d92022fe5dadad3b9203373f6879eca8e4d8235359ee3ec6a5a74"
+  }
+}
