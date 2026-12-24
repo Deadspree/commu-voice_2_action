@@ -44,7 +44,9 @@ python -m pytest -q
 
 The formatter/linter configuration intentionally targets the agreed current
 framework scope, not the older research projects. `.github/workflows/framework-quality.yml`
-runs the same checks and C# formatting in CI.
+runs the Python checks in CI. C# formatting runs when a `.clang-format`
+configuration is present. `.editorconfig` and `.clang-format` are local, ignored
+settings and are kept on the developer's machine.
 
 Format C# with the pinned clang-format version using the root `.clang-format`:
 

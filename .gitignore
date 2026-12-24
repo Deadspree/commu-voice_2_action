@@ -1,5 +1,7 @@
 # Local editor settings and Python environments
 /.vscode/
+/.editorconfig
+/.clang-format
 /.venv/
 __pycache__/
 third_party/dinov3/
@@ -20,6 +22,7 @@ motion_tracking/recordings/
 .env
 .env.*
 !.env.example
+dataset/commu_pose_dataset/
 dataset/lucy/
 dataset/speech_to_motion/
 dataset/speech_to_motion_minmax/

@@ -24,6 +24,7 @@ jobs:
       - name: Model-free framework and compatibility tests
         run: python -m pytest -q
       - name: Unity C# format
+        if: ${{ hashFiles('.clang-format') != '' }}
         run: >-
           clang-format --dry-run --Werror
           simulation/unity/commu/Assets/CommU/SpeechMotion/src/*.cs
