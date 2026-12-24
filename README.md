@@ -93,8 +93,6 @@ new Python modules. It does not download EMAGE or Audio2Face model weights.
 Model-runtime requirements are in `emage_face_test/requirements/runtime.txt`;
 see [the tool guide](emage_face_test/README.md) and
 [Audio2Face guide](emage_face_test/docs/AUDIO2FACE.md) for assets and prerequisites.
-The root `requirements.txt` retains the wider research stack, including CUDA
-packages; it is not the macOS application setup command.
 
 ## Human motion tracking → Unity CommU
 
@@ -131,10 +129,9 @@ python -m motion_tracking.track --camera 0 --record motion_tracking/recordings/t
 ```
 
 See [the tracking guide](motion_tracking/README.md) for calibration, motion tuning,
-recording actual applied angles, limitations, and tests. The existing full
-`requirements.txt` includes CUDA training wheels and is not a macOS setup command;
-the tracking-only command above avoids reinstalling the training stack. OpenCV's
-contrib package replaces `opencv-python`; do not install both into one environment.
+recording actual applied angles, limitations, and tests. Use the tracking-only
+installation command above for webcam tracking. OpenCV's contrib package replaces
+`opencv-python`; do not install both into one environment.
 
 ## Facial animation and source-posture tools
 
