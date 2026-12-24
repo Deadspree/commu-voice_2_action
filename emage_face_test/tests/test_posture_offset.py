@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation
 
-from ace_retargeting.direct_ik import fk, human_targets
+from commu_motion.kinematics import fk, human_targets
 from emage_face_test.posture_offset import apply_posture_offset, calibrate_profile, validate_profile
 
 

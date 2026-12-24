@@ -1,4 +1,6 @@
-./vscode
+# Local editor settings and Python environments
+/.vscode/
+/.venv/
 __pycache__/
 third_party/dinov3/
 # macOS system files
@@ -6,11 +8,6 @@ third_party/dinov3/
 # Ignore image assets
 *.png
 #Ignore weights
-pose_estimation/weights/*
-pose_estimation/checkpoints/*
-speech_to_motion/checkpoints/
-# Ignore TensorBoard run logs
-pose_estimation/run/
 # Unity generated folders
 simulation/unity/commu/Library/
 simulation/unity/commu/Temp/
@@ -30,8 +27,6 @@ dataset/speech_to_motion_all/
 outputs/speech_to_motion/
 outputs/robot_conversation/
 outputs/video_comparison/
-# Keep the supplied, reusable robot reference despite the general PNG rule.
-!video_generation/robot_references/*.png
 .env
 
 # EMAGE face visual test: local environment, weights, source, and generated media

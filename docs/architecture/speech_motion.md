@@ -1,8 +1,10 @@
 # Speech-to-motion framework architecture
 
 This document covers the current EMAGE/Audio2Face-to-CommU application and its
-Unity scene. The older GAN/motion-prior training, pose-estimation, conversation
-and video-generation projects are separate systems and are outside this refactor.
+Unity scene. Retired GAN/motion-prior, pose-estimation, conversation and video
+projects, the HuBERT/Transformer trainer and deployment helpers have been
+removed; [recovery instructions](../legacy.md) identify their
+Git snapshot and archived weights.
 
 ## Ownership and dependencies
 
@@ -49,9 +51,13 @@ and facial-source dependencies, allowing tests or another implementation to be
 injected without changing orchestration. Avoid creating inheritance hierarchies
 for independent services.
 
+The approved reference geometry is checked in at
+`commu_motion/config/neutral_pose_fit.json`; runtime no longer needs a calibration
+file from the earlier ACE experiment's generated output directory.
+
 ## Unity scene composition
 
-`EmageSentencePlayer` lives in `Assets/CommU/MotionPrior/src/` with its original script GUID,
+`EmageSentencePlayer` lives in `Assets/CommU/SpeechMotion/src/` with its original script GUID,
 serialized Inspector field names and public playback commands. It coordinates:
 
 | Class | Owns |
@@ -68,6 +74,11 @@ because Unity JsonUtility serializes fields. The scene coordinator's public
 Inspector inputs are retained for existing serialized scenes and scripts;
 runtime state is private and exposed through read-only properties.
 
+The shared robot rig, point shader and generated-motion preview also live here.
+`MotionPriorRig` and `DirectIkComparison` retain their historical class names and
+script GUIDs for compatibility. Standalone ACE catalogs, comparison playback,
+motion-prior collectors and legacy scene menu entries have been removed.
+
 ## Compatibility and model/data preservation
 
 - `python -m emage_face_test.sentence_pipeline --request ...` retains the legacy module API.
@@ -81,7 +92,7 @@ runtime state is private and exposed through read-only properties.
   interpreter, with both flat source packages registered in it. Unity includes
   the repository in `PYTHONPATH` for the existing tracker imports.
 - Previous function imports in `sentence_pipeline.py`, `posture_offset.py`,
-  `parallel_workers.py`, and `ace_retargeting.direct_ik` delegate to the new core.
+  and `parallel_workers.py` delegate to the new core.
 - Rendering and tracking tools live in `emage_face_test/src/`.
   Configs are in `emage_face_test/config/`; docs, dependency lists and notices
   are in `docs/`, `requirements/` and `licenses/`. Large assets and outputs stay

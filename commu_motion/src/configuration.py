@@ -40,10 +40,7 @@ class RuntimePaths:
 
     @property
     def approved_reference(self) -> Path:
-        return (
-            self.project_root
-            / "outputs/ace_retargeting/reference_pose_commu_20261207/neutral_pose_fit.json"
-        )
+        return self.project_root / "commu_motion/config/neutral_pose_fit.json"
 
     @property
     def posture_profile(self) -> Path:

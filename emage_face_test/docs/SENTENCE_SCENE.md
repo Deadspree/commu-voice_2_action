@@ -9,8 +9,7 @@ the starting pose, then plays speech and movement together.
 **Audio2Face** is now the default facial source; **EMAGE** remains selectable.
 See [AUDIO2FACE.md](AUDIO2FACE.md) for downloaded NVIDIA models and validation.
 
-The scene is `Assets/Scenes/EmageSentence.unity`. The existing direct IK and
-arms-only comparison scenes remain separate. Unity starts the installed EMAGE
+The scene is `Assets/Scenes/EmageSentence.unity`. Unity starts the installed EMAGE
 Python interpreter automatically; no terminal setup or lab connection is needed.
 
 ## Controls
@@ -126,8 +125,8 @@ The previous `smoke_20261207` EMAGE example remains available.
 No physical robot transport or webcam receiver is started by this scene.
 
 The scene uses `EmageSentencePlayer.cs`, `EmageSentenceSetup.cs` and the external
-playback option of `DirectIkComparison.cs`. Existing comparison behavior remains
-the default when external playback is disabled. The application is `commu_motion/src/`; Unity launches `python -m commu_motion`
+playback support of the shared `DirectIkComparison.cs` preview. These scripts
+are under `Assets/CommU/SpeechMotion/src/`. The application is `commu_motion/src/`; Unity launches `python -m commu_motion`
 with a request-file path, without a shell. `python -m emage_face_test.sentence_pipeline`
 remains a compatible launcher. Component ownership and developer checks are in
 [the architecture guide](../../docs/architecture/speech_motion.md). Cancellation terminates only this job's isolated process group,

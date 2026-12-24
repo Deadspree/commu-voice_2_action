@@ -50,10 +50,7 @@ Format C# with the pinned clang-format version using the root `.clang-format`:
 
 ```sh
 clang-format -i simulation/unity/commu/Assets/CommU/SpeechMotion/src/*.cs \
-  simulation/unity/commu/Assets/CommU/MotionPrior/src/EmageSentencePlayer.cs \
-  simulation/unity/commu/Assets/CommU/MotionPrior/src/DirectIkComparison.cs \
-  simulation/unity/commu/Assets/CommU/MotionPrior/src/MotionPriorRig.cs \
-  simulation/unity/commu/Assets/CommU/MotionPrior/src/Editor/EmageSentenceSetup.cs \
+  simulation/unity/commu/Assets/CommU/SpeechMotion/src/Editor/EmageSentenceSetup.cs \
   tests/unity/FrameworkPlaybackValidation.cs
 ```
 

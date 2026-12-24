@@ -23,11 +23,11 @@ pythonpath = ["."]
 src = ["."]
 target-version = "py311"
 line-length = 100
-include = ["commu_motion/src/**/*.py", "emage_face_test/src/**/*.py", "emage_face_test/tests/**/*.py", "tests/framework/**/*.py", "ace_retargeting/direct_ik.py", "scripts/validate_framework_unity.py"]
+include = ["commu_motion/src/**/*.py", "emage_face_test/src/**/*.py", "emage_face_test/tests/**/*.py", "tests/framework/**/*.py", "scripts/validate_framework_unity.py"]
 extend-exclude = ["assets", ".cache", "outputs", "third_party", "dataset", ".venv-emage", "Library", "Temp"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["commu_motion", "emage_face_test", "ace_retargeting"]
+known-first-party = ["commu_motion", "emage_face_test"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "B"]

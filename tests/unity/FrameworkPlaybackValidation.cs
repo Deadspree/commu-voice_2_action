@@ -3,6 +3,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 [Serializable]
@@ -30,13 +31,34 @@ public static class FrameworkPlaybackValidation
         string root = Environment.GetEnvironmentVariable("COMMU_VALIDATION_ROOT");
         SessionState.SetString("CommU.Framework.Root", root);
         Directory.CreateDirectory(Path.GetDirectoryName(Artifact("result.txt")));
-        var player = EmageSentenceSetup.Build();
-        player.projectRootOverride = root;
-        player.armsOnly = false;
-        player.includeFace = false;
-        EditorApplication.ExecuteMenuItem("Window/General/Game");
-        SessionState.SetBool("CommU.Framework.Check", true);
-        EditorApplication.isPlaying = true;
+        try
+        {
+            foreach (string guid in AssetDatabase.FindAssets(
+                         "t:Scene", new[] { "Assets/Scenes", "Assets/_Recovery" }))
+            {
+                string scenePath = AssetDatabase.GUIDToAssetPath(guid);
+                var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+                foreach (var sceneRoot in scene.GetRootGameObjects())
+                    foreach (var transform in sceneRoot.GetComponentsInChildren<Transform>(true))
+                        if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(
+                                transform.gameObject) != 0)
+                            throw new Exception("Missing script in retained scene " + scenePath +
+                                                ": " + transform.name);
+            }
+            var player = EmageSentenceSetup.Build();
+            player.projectRootOverride = root;
+            player.armsOnly = false;
+            player.includeFace = false;
+            EditorApplication.ExecuteMenuItem("Window/General/Game");
+            SessionState.SetBool("CommU.Framework.Check", true);
+            EditorApplication.isPlaying = true;
+        }
+        catch (Exception error)
+        {
+            File.WriteAllText(Artifact("result.txt"), error.ToString());
+            UnityEngine.Debug.LogException(error);
+            EditorApplication.Exit(1);
+        }
     }
 
     [InitializeOnLoadMethod]
@@ -210,7 +232,7 @@ public static class FrameworkPlaybackValidation
                 SessionState.SetBool("CommU.Framework.Check", false);
                 File.WriteAllText(
                     Artifact("result.txt"),
-                    "FRAMEWORK_UNITY_OK: backward-compatible clips, body/facial parallel generation, arms-only masks, joined publication, DSP sync, seek, stale-preview reset and cancellation");
+                    "FRAMEWORK_UNITY_OK: retained scenes have no missing scripts, backward-compatible clips, body/facial parallel generation, arms-only masks, joined publication, DSP sync, seek, stale-preview reset and cancellation");
                 UnityEngine.Debug.Log(File.ReadAllText(Artifact("result.txt")));
                 EditorApplication.Exit(0);
             }

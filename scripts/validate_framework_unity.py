@@ -45,7 +45,7 @@ def main():
     (clone / "Packages/manifest.json").write_text(json.dumps(manifest, indent=2))
     shutil.copy2(
         root / "tests/unity/FrameworkPlaybackValidation.cs",
-        clone / "Assets/CommU/MotionPrior/src/Editor/FrameworkPlaybackValidation.cs",
+        clone / "Assets/CommU/SpeechMotion/src/Editor/FrameworkPlaybackValidation.cs",
     )
     output = root / "outputs/emage_sentence/framework_refactor_validation_20261222"
     output.mkdir(parents=True, exist_ok=True)
