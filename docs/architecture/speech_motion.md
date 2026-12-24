@@ -79,6 +79,26 @@ The shared robot rig, point shader and generated-motion preview also live here.
 script GUIDs for compatibility. Standalone ACE catalogs, comparison playback,
 motion-prior collectors and legacy scene menu entries have been removed.
 
+## Isolated hardware joint comparison
+
+`Assets/Scenes/CommUJointCheck.unity` is opened through **CommU → Hardware → Open
+Joint Check**. Its services live under `Assets/CommU/JointCheck/`: `CommUJointProfile`
+owns hardware bounds and preview calibration, `CommUJointTransport` owns one-shot
+HTTP requests behind an injectable interface, `CommUJointCheck` owns preview and
+command state, and `CommUJointCheckPanel` owns controls. It uses an isolated clone
+of the shared prefab; generation, speech playback and existing controller limits
+are unchanged.
+
+Hardware output is disabled at initialization and teardown. Only explicit Send
+or idle-off controls issue requests. Preview angles use the selected hardware ID,
+actual Unity transform axis and prefab direction/offset calibration. Commands
+must fit both hardware and mapped Unity limits. This exposes the existing torso
+enum/axis naming inconsistency without changing numerical framework behavior.
+The preview estimates commanded motion; it does not read servo positions.
+
+See [the joint-check guide](../../tests/commu_check/README.md) and the model-free,
+fake-transport Play-mode harness in `tests/unity/CommUJointCheckValidation.cs`.
+
 ## Compatibility and model/data preservation
 
 - `python -m emage_face_test.sentence_pipeline --request ...` retains the legacy module API.

@@ -15,6 +15,16 @@ The configured local model interpreter is already installed on this Mac. Unity
 uses it automatically. Controls, prerequisites and saved outputs are documented
 in [the sentence-scene guide](emage_face_test/docs/SENTENCE_SCENE.md).
 
+## Check the real robot against Unity
+
+Choose **CommU → Hardware → Open Joint Check** and press **Play** to compare
+individual hardware joints with the Unity model. Hardware output starts disabled;
+the scene provides front/side views, joint mapping and calibration controls, and
+explicit selected-joint, zero-pose and startup-pose commands.
+See [the joint-check guide](tests/commu_check/README.md) for setup and offline validation.
+The [hardware integration handoff](docs/hardware_commu_handoff_2026-12-24.md)
+records the saved calibration, robot configuration, implementation decisions and remaining limitations.
+
 ## Project layout
 
 | Folder | Purpose |

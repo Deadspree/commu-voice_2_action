@@ -59,6 +59,7 @@
     <Compile Include="Assets/CommU/SpeechMotion/src/Editor/EmageSentenceSetup.cs" />
     <Compile Include="Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs" />
     <Compile Include="Assets/CommU/Editor/CS_MediaPipeValidation.cs" />
+    <Compile Include="Assets/CommU/JointCheck/Editor/CommUJointCheckSetup.cs" />
     <Compile Include="Assets/CommU/Editor/CS_TestRotateBonesEditor.cs" />
   </ItemGroup>
   <ItemGroup>
