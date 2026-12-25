@@ -1,4 +1,10 @@
-./vscode
+# Local editor settings and Python environments
+/.vscode/
+/.editorconfig
+/.clang-format
+/.venv/
+/.venv-qwen-tts/
+/.venv-kokoro-tts/
 __pycache__/
 third_party/dinov3/
 # macOS system files
@@ -6,11 +12,6 @@ third_party/dinov3/
 # Ignore image assets
 *.png
 #Ignore weights
-pose_estimation/weights/*
-pose_estimation/checkpoints/*
-speech_to_motion/checkpoints/
-# Ignore TensorBoard run logs
-pose_estimation/run/
 # Unity generated folders
 simulation/unity/commu/Library/
 simulation/unity/commu/Temp/
@@ -23,6 +24,7 @@ motion_tracking/recordings/
 .env
 .env.*
 !.env.example
+dataset/commu_pose_dataset/
 dataset/lucy/
 dataset/speech_to_motion/
 dataset/speech_to_motion_minmax/
@@ -30,6 +32,32 @@ dataset/speech_to_motion_all/
 outputs/speech_to_motion/
 outputs/robot_conversation/
 outputs/video_comparison/
-# Keep the supplied, reusable robot reference despite the general PNG rule.
-!video_generation/robot_references/*.png
 .env
+
+# EMAGE face visual test: local environment, weights, source, and generated media
+.venv-emage/
+third_party/character-policy/
+emage_face_test/assets/
+emage_face_test/outputs/
+emage_face_test/.cache/
+
+# Motion-prior recordings, prepared data, runs and test caches
+dataset/robot_motion_prior/
+outputs/robot_motion_prior/
+.pytest_cache/
+
+# ACE human data and training artifacts
+dataset/BEAT2/
+dataset/ace_human/
+outputs/ace_retargeting/
+
+# Speech-to-motion application artifacts and developer caches
+outputs/emage_sentence/
+outputs/audio2face/
+dataset/direct_ik_source/
+.ruff_cache/
+*.egg-info/
+
+# Generated links for the flat src editable packages
+commu_motion/build/
+emage_face_test/build/

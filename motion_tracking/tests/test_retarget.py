@@ -182,7 +182,8 @@ def test_open_eye_noise_and_partial_closure():
     a,_=m.update(0,blends={'eyeBlinkLeft':.08,'eyeBlinkRight':.08})
     assert a[12]==0
     a,_=m.update(.1,blends={'eyeBlinkLeft':.325,'eyeBlinkRight':.325})
-    assert a[12]==pytest.approx(15)
+    # Half closure spans half of the current 45-degree eyelid range.
+    assert a[12]==pytest.approx(22.5)
 
 
 def test_blink_hold_reset_and_invalid_scores():

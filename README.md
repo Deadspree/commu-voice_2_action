@@ -1,22 +1,71 @@
 # commu-voice_2_action
 
-## English conversation in Unity
+Speech-driven body and facial animation for CommU. The current application turns
+text or a recorded WAV into EMAGE body motion, optionally generates Audio2Face
+facial animation, retargets both to CommU and plays them with synchronized speech
+in Unity.
 
-The `robot_conversation` backend connects **Gemini Live 3.8** speech-to-speech
-conversation and the trained speech-to-motion model to a new
-`CommUConversation` Unity scene. It supports streamed microphone push-to-talk, text input,
-synchronized audio/motion playback and interruption. See the
-[conversation guide](robot_conversation/README.md) for setup, API-key configuration
-and an audio-file preview that works without API calls.
+## Start the Unity application
 
-## Speech → CommU motion
+Open `simulation/unity/commu`, choose **CommU → EMAGE → Open Sentence to Motion**,
+then press **Play**. Enter a sentence or choose a WAV and select **Generate & Play**.
+The scene is `Assets/Scenes/EmageSentence.unity`.
 
-The `speech_to_motion` package trains a 512-wide Transformer motion decoder on
-HuBERT speech features, then selectively unfreezes HuBERT's final layers. It
-reuses the existing Lucy audio/joint CSV pairs, creates source-grouped splits
-balanced by duration, and exports joint CSVs for Unity. See the
-[training guide](speech_to_motion/README.md) for dataset preparation, A6000/H100
-commands, evaluation, and inference.
+Sentence generation now uses **Kokoro Puck**, the selected male voice. **Load
+example** plays a prepared Puck speech/body clip; **Generate & Play** creates a new
+clip from your sentence. See [Kokoro speech integration](docs/kokoro_speech_motion.md).
+
+The configured local model interpreters are already installed on this Mac. Unity
+starts them automatically. For physical playback:
+
+1. Choose **Enable robot output** to connect body motion, the speaker and automatic
+   mouth motion together. Complete SSH login in Terminal if it opens.
+2. Set **Robot volume** while paused (0–100%, default 100%). It applies to the next
+   playback without regenerating speech or motion.
+3. Choose **Load example → Play**, or enter text and choose **Generate & Play**.
+
+Hardware output starts disabled. With it disabled, speech and motion play in
+Unity using the Mac audio output. Physical playback uses shared Joint Check
+calibration, validated body commands, and the robot's existing `aplay` over
+SSH/SCP. No robot program or authorized SSH key was installed.
+
+See [the sentence-scene guide](emage_face_test/docs/SENTENCE_SCENE.md),
+[body hardware playback](docs/body_hardware_playback.md), and
+[robot speaker playback](docs/robot_speaker_playback.md) for controls, prerequisites
+and timing limits. The [final project handoff](docs/project_handoff_2026-12-25.md)
+records the accepted result, code locations, tests and remaining limitations.
+
+An isolated [Qwen3-TTS benchmark](docs/qwen_tts_benchmark.md) records local expressive
+speech generation timings and sample WAVs on this M5 Mac. Benchmarks do not connect
+to the robot.
+The [Kokoro benchmark](docs/kokoro_tts_benchmark.md) compares a lighter local model
+against Qwen and Samantha and includes three English voice samples.
+
+## Check the real robot against Unity
+
+Choose **CommU → Hardware → Open Joint Check** and press **Play** to compare
+individual hardware joints with the Unity model. Hardware output starts disabled;
+the scene provides front/side views, joint mapping and calibration controls, and
+explicit selected-joint, zero-pose and startup-pose commands.
+See [the joint-check guide](tests/commu_check/README.md) for setup and offline validation.
+The [hardware integration handoff](docs/hardware_commu_handoff_2026-12-24.md)
+records the saved calibration, robot configuration, implementation decisions and remaining limitations.
+
+## Project layout
+
+| Folder | Purpose |
+| --- | --- |
+| `commu_motion/src/` | Audio preparation, EMAGE inference, posture correction, IK and worker orchestration |
+| `commu_motion/config/` | Approved human-to-CommU neutral-reference geometry |
+| `emage_face_test/src/` | Audio2Face, face rendering, MediaPipe evaluation and compatibility tools |
+| `emage_face_test/config/` | Model-download manifest, posture offsets and idle clip |
+| `motion_tracking/` | Existing MediaPipe-to-CommU tracking and facial mapping |
+| `simulation/unity/commu/Assets/CommU/SpeechMotion/src/` | Scene coordinator, shared rig/preview, process, playback, video and UI services |
+| `simulation/unity/commu/Assets/CommU/Hardware/` | Shared calibration, body/mouth planning, HTTP dispatch and SSH/SCP speaker playback |
+| `tests/` | Framework unit tests and optional Unity integration checks |
+
+See [the architecture guide](docs/architecture/speech_motion.md) and
+[contribution guide](CONTRIBUTING.md) for component ownership and quality checks.
 
 ## Setup
 
@@ -66,121 +115,21 @@ conda create -n commu-voice-2-action python=3.11 -y
 conda activate commu-voice-2-action
 ```
 
-### 3. Install the dependencies
+### 3. Register the local application packages
 
-From the project root:
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Clone the DINOv3 repository
-
-The DINOv3 backbone code lives in `third_party/dinov3`:
+Run from the repository root in the existing Conda environment:
 
 ```bash
-git clone https://github.com/facebookresearch/dinov3.git third_party/dinov3
+python -m pip install --config-settings editable_mode=strict -e ./commu_motion -e ./emage_face_test
+python -m commu_motion --help
 ```
 
-> **Note on pretrained weights:** The DINOv3 pretrained weights are gated. To use a pretrained backbone, request access at [https://ai.meta.com/resources/models-and-libraries/dinov3-downloads/](https://ai.meta.com/resources/models-and-libraries/dinov3-downloads/). Once approved, Meta emails you the download URLs. You can then either:
-> - download the weights locally and pass the path via `backbone_weights`, or
-> - pass the emailed URL directly via `backbone_weights`.
->
-> Without access, the model falls back to a randomly initialized backbone.
-
-## Usage
-
-### Human video → Lucy CommU video (Step 3)
-
-Run `python -m video_generation.batch` in `commu-voice-2-action` to process all
-downloaded Speech2Gesture clips through Lucy sequentially. It resumes existing
-jobs and skips completed outputs. Use `--dry-run` to preview without API calls,
-or `--limit 3` to start with three clips. Results are saved under
-`dataset/lucy/generation_runs/speech2gesture/`. Running generation submits paid
-Decart jobs; rerunning the same command resumes without starting duplicate jobs.
-
-For a two-hour subset of the public SHOW/TalkSHOW-derived Speech2Gesture
-intervals, run `python -m video_generation.download_speech2gesture --target-hours 2`
-in `commu-voice-2-action`. It saves original-framing MP4 clips with audio under
-`dataset/lucy/speech2gesture/clips/` and resumes from a manifest. See the video
-generation guide below for metadata provenance and setup.
-
-The `video_generation` package converts a human performance video and a CommU
-reference image into a robot video with the input voice. It reads
-`DECART_API_KEY` from the root `.env`, supports local preparation and resumable
-Decart jobs, and saves each attempt under `dataset/lucy/generation_runs/`.
-
-See [the video generation guide](video_generation/README.md) for setup, the
-supplied test inputs, commands, and output files. This stage runs independently
-of pose estimation and does not require the CUDA training dependencies.
-
-Train the model:
-
-```bash
-python pose_estimation/train.py --output-mode point --epochs 50
-python pose_estimation/train.py --output-mode distribution --loss nll --epochs 50
-```
-
-Evaluate a trained checkpoint:
-
-```bash
-python pose_estimation/evaluate.py --checkpoint pose_estimation/checkpoints/best.pt
-```
-
-## Video pose inference → Unity playback
-
-Run from the repository root using the `commu-voice-2-action` environment:
-
-```bash
-python pose_estimation/inference.py \
-  --video dataset/commu_pose_dataset/test_video/video-test.mp4
-```
-
-This writes `video-test_joints.csv` and `video-test_joints.metadata.json` beside
-the source video. Each CSV row contains `frame_index,timestamp_seconds` followed
-by the 14 joint angles in degrees, in the same order as image inference. All
-decoded frames are processed with the same image preprocessing; decoder timestamps
-are preserved, with frame-rate fallback recorded in the metadata if necessary.
-Predictions are raw model outputs; Unity clamps them to the robot's joint limits.
-No temporal smoothing is applied, so the preview reveals frame-to-frame jitter.
-
-In Unity, open the CommU scene and choose **CommU → Preview Video Joint CSV…**,
-then select the generated CSV. This enters Play mode and starts the robot motion.
-Alternatively, set **Pose Loader → CSV Path** on `CS_TestRotateBones`, enter Play
-mode, and click **Play CSV**. Use **Playback Speed = 1** for real-time playback,
-and **Stop CSV Playback** to stop. Timestamped CSVs use elapsed-time scheduling;
-older image CSVs use **Legacy CSV Interval (s)**, including their first data row.
-Disable external tracking or other pose controllers when previewing a CSV.
-This plays joint motion; it does not play or synchronize the source audio/video.
-
-Use `--batch-size 4` to reduce inference memory usage, `--device cpu` to force CPU,
-`--output path/to/joints.csv` for a custom destination, and `--overwrite` to rerun
-an existing export. Image inference with `--image` remains available.
-
-### Predict joints for all completed Lucy videos
-
-```bash
-conda activate commu-voice-2-action
-python pose_estimation/inference.py \
-  --video-dir dataset/lucy/generation_runs/speech2gesture
-```
-
-This recursively finds `robot_with_audio.mp4`, ignores unfinished Lucy runs,
-loads the checkpoint once, and processes all pending videos. It does not use
-the Lucy API or spend credits. CSVs and metadata are saved beside each video:
-`robot_with_audio_joints.csv` and `robot_with_audio_joints.metadata.json`.
-Rerun the same command to skip existing CSV/metadata pairs with matching source
-and checkpoint paths, valid columns, finite angles, increasing timestamps, and
-the expected row count. An invalid existing CSV requires `--overwrite` to replace.
-This check does not hash the source video/checkpoint; if either file's contents
-change at the same path, use `--overwrite` or a new output directory.
-
-Use `--dry-run` to preview without loading the model, or `--limit 3` to process
-the first three completed videos in sorted order (including existing exports).
-Use `--output-dir dataset/lucy/joint_predictions` to keep CSVs in a separate tree
-that preserves the input subfolders. `--batch-size`, `--checkpoint`, `--device`,
-and `--overwrite` work for batch inference too. The command stops on the first
-error; completed clip exports remain available when you rerun it.
+Unity's configured model interpreter must also have the two local packages
+registered. Registration preserves the flat `src/` layout; rerun it after adding
+new Python modules. It does not download EMAGE or Audio2Face model weights.
+Model-runtime requirements are in `emage_face_test/requirements/runtime.txt`;
+see [the tool guide](emage_face_test/README.md) and
+[Audio2Face guide](emage_face_test/docs/AUDIO2FACE.md) for assets and prerequisites.
 
 ## Human motion tracking → Unity CommU
 
@@ -217,7 +166,21 @@ python -m motion_tracking.track --camera 0 --record motion_tracking/recordings/t
 ```
 
 See [the tracking guide](motion_tracking/README.md) for calibration, motion tuning,
-recording actual applied angles, limitations, and tests. The existing full
-`requirements.txt` includes CUDA training wheels and is not a macOS setup command;
-the tracking-only command above avoids reinstalling the training stack. OpenCV's
-contrib package replaces `opencv-python`; do not install both into one environment.
+recording actual applied angles, limitations, and tests. Use the tracking-only
+installation command above for webcam tracking. OpenCV's contrib package replaces
+`opencv-python`; do not install both into one environment.
+
+## Facial animation and source-posture tools
+
+Use `python -m emage_face_test.<tool>` for source generation, rendering, evaluation
+and replay tools. See [the folder/tool guide](emage_face_test/README.md).
+[Posture correction](emage_face_test/docs/POSTURE.md) uses a fixed calibrated
+profile before both skeleton visualization and robot retargeting.
+
+## Earlier research systems
+
+Legacy ACE, pose-estimation, conversation, motion-prior, HuBERT/Transformer
+speech-to-motion and video-generation projects have been removed, together with
+their dedicated Unity scenes and RunPod/lab deployment helpers. [Recovery instructions](docs/legacy.md) identify the pre-cleanup
+Git snapshot and the separately archived model weights. Existing datasets,
+experiment outputs and external weight archives are preserved.

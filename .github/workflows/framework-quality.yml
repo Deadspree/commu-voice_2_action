@@ -1,0 +1,32 @@
+name: Speech-to-motion framework quality
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python-and-formatting:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install core and development dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Python lint
+        run: python -m ruff check .
+      - name: Python format
+        run: python -m ruff format --check .
+      - name: Model-free framework and compatibility tests
+        run: python -m pytest -q
+      - name: Unity C# format
+        if: ${{ hashFiles('.clang-format') != '' }}
+        run: >-
+          clang-format --dry-run --Werror
+          simulation/unity/commu/Assets/CommU/SpeechMotion/src/*.cs
+          simulation/unity/commu/Assets/CommU/SpeechMotion/src/Editor/EmageSentenceSetup.cs
+          tests/unity/FrameworkPlaybackValidation.cs

@@ -1,0 +1,173 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bffb92f1058427488f91f6306843e1c, type: 3}
+  m_Name: Commu094
+  m_EditorClassIdentifier: Assembly-CSharp::CommU.Hardware.CommUHardwareProfile
+  robotAddress: http://10.0.1.243:11920
+  sshUser: root
+  sshControlPath: ""
+  speakerStartAdjustment: 0
+  joints:
+  - hardwareId: 0
+    jointName: Waist pitch
+    unityIndex: 0
+    boneAxis: Body_C X
+    minimum: -15
+    maximum: 15
+    maximumSpeed: 30
+    startupAngle: 0
+    direction: -1
+    offset: 0
+    hardwareSpeedScale: 0.5
+  - hardwareId: 1
+    jointName: Waist yaw
+    unityIndex: 1
+    boneAxis: Body_C Y
+    minimum: -67
+    maximum: 67
+    maximumSpeed: 30
+    startupAngle: 0
+    direction: -1
+    offset: 0
+    hardwareSpeedScale: 0.5
+  - hardwareId: 2
+    jointName: Right shoulder pitch
+    unityIndex: 2
+    boneAxis: Arm_R_C X
+    minimum: -100
+    maximum: 100
+    maximumSpeed: 100
+    startupAngle: -90
+    direction: -1
+    offset: 90
+    hardwareSpeedScale: 0.5
+  - hardwareId: 3
+    jointName: Right shoulder roll
+    unityIndex: 3
+    boneAxis: Arm_R_C Z
+    minimum: -45
+    maximum: 30
+    maximumSpeed: 100
+    startupAngle: 0
+    direction: 1
+    offset: 5
+    hardwareSpeedScale: 0.5
+  - hardwareId: 4
+    jointName: Left shoulder pitch
+    unityIndex: 4
+    boneAxis: Arm_L_C X
+    minimum: -100
+    maximum: 100
+    maximumSpeed: 100
+    startupAngle: -90
+    direction: -1
+    offset: 90
+    hardwareSpeedScale: 0.5
+  - hardwareId: 5
+    jointName: Left shoulder roll
+    unityIndex: 5
+    boneAxis: Arm_L_C Z
+    minimum: -30
+    maximum: 45
+    maximumSpeed: 100
+    startupAngle: 0
+    direction: 1
+    offset: -5
+    hardwareSpeedScale: 0.5
+  - hardwareId: 6
+    jointName: Head pitch
+    unityIndex: 6
+    boneAxis: Face_C X
+    minimum: -20
+    maximum: 25
+    maximumSpeed: 50
+    startupAngle: 0
+    direction: -1
+    offset: 0
+    hardwareSpeedScale: 0.5
+  - hardwareId: 7
+    jointName: Head roll
+    unityIndex: 8
+    boneAxis: Face_C Z
+    minimum: -15
+    maximum: 15
+    maximumSpeed: 50
+    startupAngle: 0
+    direction: -1
+    offset: 0
+    hardwareSpeedScale: 0.5
+  - hardwareId: 8
+    jointName: Head yaw
+    unityIndex: 7
+    boneAxis: Face_C Y
+    minimum: -85
+    maximum: 85
+    maximumSpeed: 50
+    startupAngle: 0
+    direction: 1
+    offset: 0
+    hardwareSpeedScale: 0.5
+  - hardwareId: 9
+    jointName: Eyes pitch
+    unityIndex: 9
+    boneAxis: Both eyes X
+    minimum: -22
+    maximum: 22
+    maximumSpeed: 50
+    startupAngle: 0
+    direction: -1
+    offset: 0
+    hardwareSpeedScale: 0.5
+  - hardwareId: 10
+    jointName: Right eye yaw
+    unityIndex: 10
+    boneAxis: Eye_R_C Y
+    minimum: -35
+    maximum: 20
+    maximumSpeed: 100
+    startupAngle: 0
+    direction: 1
+    offset: 0
+    hardwareSpeedScale: 0.5
+  - hardwareId: 11
+    jointName: Left eye yaw
+    unityIndex: 11
+    boneAxis: Eye_L_C Y
+    minimum: -20
+    maximum: 35
+    maximumSpeed: 100
+    startupAngle: 0
+    direction: 1
+    offset: 0
+    hardwareSpeedScale: 0.5
+  - hardwareId: 12
+    jointName: Eyelid
+    unityIndex: 12
+    boneAxis: Both eyelids X
+    minimum: -3
+    maximum: 25
+    maximumSpeed: 50
+    startupAngle: 1
+    direction: 1
+    offset: 0
+    hardwareSpeedScale: 0.5
+  - hardwareId: 13
+    jointName: Mouth
+    unityIndex: 13
+    boneAxis: Mouth_C X
+    minimum: 0
+    maximum: 50
+    maximumSpeed: 50
+    startupAngle: 0
+    direction: 1
+    offset: 0
+    hardwareSpeedScale: 0.5

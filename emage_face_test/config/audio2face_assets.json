@@ -1,0 +1,87 @@
+{
+  "model": "nvidia/Audio2Face-3D-v2.3-Mark",
+  "revision": "5451728e07378df93b04523279e134a9993ae71b",
+  "modelLicense": "https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/",
+  "meshRepository": "NVIDIA/Maya-ACE",
+  "meshRevision": "f0dc13670952c495450dab1655c94e9056c9d7d9",
+  "files": [
+    {
+      "file": "README.md",
+      "url": "https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark/resolve/5451728e07378df93b04523279e134a9993ae71b/README.md",
+      "bytes": 11146,
+      "sha256": "c657f9772b89daf25cf876c001d27f799f9f4a03c863ae4dff89d21410542142"
+    },
+    {
+      "file": "network.onnx",
+      "url": "https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark/resolve/5451728e07378df93b04523279e134a9993ae71b/network.onnx",
+      "bytes": 75751144,
+      "sha256": "dcd16d3b1affb090d4da1ba88791faa6bcd755f97c853b3b667abad9be15cb4b"
+    },
+    {
+      "file": "network_info.json",
+      "url": "https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark/resolve/5451728e07378df93b04523279e134a9993ae71b/network_info.json",
+      "bytes": 1015,
+      "sha256": "10423b97032e6f213d0d4d886a693723b74bc616e9fcb27fe52c1f14b1cd3f73"
+    },
+    {
+      "file": "model_data.npz",
+      "url": "https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark/resolve/5451728e07378df93b04523279e134a9993ae71b/model_data.npz",
+      "bytes": 203797682,
+      "sha256": "03790f24942ec26796ce101c2e238eb7ff5c1bb94a6c14a840ffcd530d3a301e"
+    },
+    {
+      "file": "model.json",
+      "url": "https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark/resolve/5451728e07378df93b04523279e134a9993ae71b/model.json",
+      "bytes": 484,
+      "sha256": "1a03fc1c3b1978e9c73c197c4fe5af90da63f1c7d65cb85750035f60608fe1fd"
+    },
+    {
+      "file": "model_config.json",
+      "url": "https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark/resolve/5451728e07378df93b04523279e134a9993ae71b/model_config.json",
+      "bytes": 984,
+      "sha256": "4fe4d3423857843cf524abd429f34db25db6dfd97efb31264fb36087764ad714"
+    },
+    {
+      "file": "a2f_ms_config.json",
+      "url": "https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark/resolve/5451728e07378df93b04523279e134a9993ae71b/a2f_ms_config.json",
+      "bytes": 7413,
+      "sha256": "3b933067f840da5e76b1ec05cb10713d2168fafec575a45d541711e58fcf15a2"
+    },
+    {
+      "file": "bs_skin.npz",
+      "url": "https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark/resolve/5451728e07378df93b04523279e134a9993ae71b/bs_skin.npz",
+      "bytes": 39182291,
+      "sha256": "95fbe12499271a9c1ca0d718262fad76d6218f026a450d07006c6b70bc001cc5"
+    },
+    {
+      "file": "bs_skin_config.json",
+      "url": "https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark/resolve/5451728e07378df93b04523279e134a9993ae71b/bs_skin_config.json",
+      "bytes": 4944,
+      "sha256": "8692be1ea81720800d042e4985b5952bb0be3b76794f29edf0de4f9dd9c07a40"
+    },
+    {
+      "file": "bs_tongue.npz",
+      "url": "https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark/resolve/5451728e07378df93b04523279e134a9993ae71b/bs_tongue.npz",
+      "bytes": 1147669,
+      "sha256": "ae9f0cdade93c0e0037f9e61b125a02709b8eb133eb857d348065a847e5f0d47"
+    },
+    {
+      "file": "bs_tongue_config.json",
+      "url": "https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark/resolve/5451728e07378df93b04523279e134a9993ae71b/bs_tongue_config.json",
+      "bytes": 1870,
+      "sha256": "dd190bb5a73598230b67c2fb56c03b3f936fc979a1ad1f90a57552781fbfb020"
+    },
+    {
+      "file": "implicit_emo_db.npz",
+      "url": "https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark/resolve/5451728e07378df93b04523279e134a9993ae71b/implicit_emo_db.npz",
+      "bytes": 1319768,
+      "sha256": "ec07bdf65ea52b6c348e637021a5933b663fae52acf5ff45c11726c1057d5130"
+    },
+    {
+      "file": "mark_geom_v2_topo1.ma",
+      "url": "https://media.githubusercontent.com/media/NVIDIA/Maya-ACE/f0dc13670952c495450dab1655c94e9056c9d7d9/sample_project/maya_geom/mark_geom_v2_topo1.ma",
+      "bytes": 69497752,
+      "sha256": "6c3f5725978781e3bb079cc50c4fef0e5d4f5373fb271b991ce6eb9298af02df"
+    }
+  ]
+}
