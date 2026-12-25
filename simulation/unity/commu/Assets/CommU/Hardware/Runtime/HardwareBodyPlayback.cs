@@ -14,6 +14,8 @@ public sealed class HardwareBodyPlayback : IDisposable
     private readonly Func<double> clock;
     private readonly string endpoint;
     private BodyMotionPlan plan;
+    private AudioMouthPlan mouth;
+    private bool mouthClosing;
     private double pendingSince, pendingLimit, settleUntil, startDsp;
     private float nextPosition, startOffset;
     private bool streaming, idleDisabled, disposed, prepared;
@@ -21,7 +23,7 @@ public sealed class HardwareBodyPlayback : IDisposable
 
     public bool Enabled { get; private set; }
     public bool Sending { get; private set; }
-    public bool Busy => Sending || clock() < settleUntil;
+    public bool Busy => Sending || mouthClosing || clock() < settleUntil;
     public string Error { get; private set; }
     public string Status { get; private set; } = "Preview only. Hardware output disabled.";
     public float PreparationDuration { get; private set; }
@@ -50,7 +52,8 @@ public sealed class HardwareBodyPlayback : IDisposable
         return true;
     }
 
-    public IEnumerator Prepare(BodyMotionPlan value, float position)
+    public IEnumerator Prepare(BodyMotionPlan value, float position,
+                               AudioMouthPlan mouthPlan = null)
     {
         if (!Enabled || disposed)
             yield break;
@@ -62,6 +65,7 @@ public sealed class HardwareBodyPlayback : IDisposable
         int operation = ++epoch;
         prepared = streaming = false;
         plan = value ?? throw new ArgumentNullException(nameof(value));
+        mouth = mouthPlan;
         if (!idleDisabled)
         {
             yield return host.StartCoroutine(Deliver(CommUJointCommands.IdleOff()));
@@ -70,6 +74,11 @@ public sealed class HardwareBodyPlayback : IDisposable
             idleDisabled = true;
         }
         var command = plan.Preparation(position, out float duration);
+        if (mouth != null)
+        {
+            command = mouth.Preparation(command, position);
+            duration = Mathf.Max(duration, mouth.TravelTime(position));
+        }
         PreparationDuration = duration;
         yield return host.StartCoroutine(Deliver(command.Json, duration));
         if (!Enabled || operation != epoch)
@@ -123,6 +132,8 @@ public sealed class HardwareBodyPlayback : IDisposable
         try
         {
             command = plan.Segment(nextPosition, end);
+            if (mouth != null)
+                command = mouth.Segment(command, nextPosition, end);
         }
         catch (Exception error)
         {
@@ -139,11 +150,36 @@ public sealed class HardwareBodyPlayback : IDisposable
 
     public void Pause()
     {
+        if (mouthClosing && mouth == null && !streaming && !prepared)
+            return;
         epoch++;
+        var close = mouth?.CloseCommand;
+        float closeDuration = mouth?.TravelTime(0) ?? 0;
+        mouth = null;
         prepared = streaming = false;
+        if (close != null && Enabled && !disposed && host.isActiveAndEnabled)
+        {
+            mouthClosing = true;
+            host.StartCoroutine(CloseMouth(epoch, close.Json, closeDuration));
+        }
         // Direct MoveMultiInfo commands have no verified servo-stop operation.
         // Do not send cancel_gesture: this path does not submit a gesture.
         Status = "Body dispatch paused. The last issued target may still complete.";
+    }
+
+    private IEnumerator CloseMouth(int operation, string command, float duration)
+    {
+        try
+        {
+            while (Sending && operation == epoch && !disposed)
+                yield return null;
+            if (operation == epoch && !disposed && Error == null)
+                yield return host.StartCoroutine(Deliver(command, duration));
+        }
+        finally
+        {
+            mouthClosing = false;
+        }
     }
 
     private IEnumerator Deliver(string json, double movementDuration = 0, double deadline = 5)
@@ -226,6 +262,7 @@ public sealed class HardwareBodyPlayback : IDisposable
         Error = message;
         epoch++;
         prepared = false;
+        mouth = null;
         Enabled = streaming = idleDisabled = false;
         Status = message;
     }

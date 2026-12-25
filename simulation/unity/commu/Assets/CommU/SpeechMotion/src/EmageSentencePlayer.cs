@@ -29,6 +29,11 @@ public class EmageSentencePlayer : MonoBehaviour
     public string exampleJob = "outputs/emage_sentence/kokoro_puck_example_20261224";
     public bool includeFace;
     public CommUHardwareProfile hardwareProfile;
+    [HideInInspector]
+    public bool useRobotSpeaker = true;
+    [SerializeField, Range(0, 1)]
+    private float robotVolume = 1;
+    public float RobotVolume => robotVolume;
     public bool armsOnly;
     public bool excludeHeadMotion;
     public bool uprightPosture = true;
@@ -42,6 +47,7 @@ public class EmageSentencePlayer : MonoBehaviour
     private SynchronizedPlayback playback;
     private FacialPreview facial;
     private HardwareBodyPlayback hardware;
+    private IRobotSpeakerPlayback robotSpeaker;
     private SentenceControlPanel panel;
     private string projectRoot;
     private string loadedFolder;
@@ -74,13 +80,16 @@ public class EmageSentencePlayer : MonoBehaviour
     public string SpeechStatus =>
         speechBackend == "kokoro" ? speechSession?.Message ?? "Kokoro Puck" : "macOS speech";
     public bool HardwareEnabled => hardware?.Enabled == true;
-    public bool HardwareBusy => hardware?.Busy == true;
+    public bool HardwareBusy => hardware?.Busy == true || robotSpeaker?.Busy == true;
     public string HardwareStatus =>
-        hardware?.Status ?? "Assign a shared hardware profile to enable robot output.";
+        HardwareEnabled && robotSpeaker?.Enabled == true
+            ? "Body, speaker and mouth enabled. " + robotSpeaker.Status
+            : hardware?.Status ?? "Assign a shared hardware profile to enable robot output.";
     public string OutputFolder =>
         !string.IsNullOrEmpty(CurrentJobFolder) ? CurrentJobFolder : loadedFolder;
 
-    public void Initialize(ICommUJointTransport hardwareTransport = null)
+    public void Initialize(ICommUJointTransport hardwareTransport = null,
+                           IRobotSpeakerPlayback speakerTransport = null)
     {
         if (preview)
             return;
@@ -100,12 +109,36 @@ public class EmageSentencePlayer : MonoBehaviour
         speechSession = new KokoroSpeechSession(projectRoot);
         facial = new FacialPreview(gameObject);
         if (hardwareProfile)
+        {
             hardware =
                 new HardwareBodyPlayback(this, hardwareProfile.robotAddress, hardwareTransport);
+            // Offline callers must explicitly supply a fake speaker before SSH can be used.
+            robotSpeaker = speakerTransport ??
+                           (hardwareTransport == null
+                                ? new RobotSpeakerPlayback(hardwareProfile.robotAddress,
+                                                           hardwareProfile.sshUser,
+                                                           hardwareProfile.sshControlPath,
+                                                           hardwareProfile.speakerStartAdjustment)
+                                : null);
+            if (robotSpeaker != null)
+            {
+                robotSpeaker.Enabled = useRobotSpeaker;
+                robotSpeaker.Volume = robotVolume;
+            }
+        }
         playback = new SynchronizedPlayback(
             this, preview, facial, SetMessage, hardware,
-            () =>
-                new BodyMotionPlan(preview.Clip, hardwareProfile.CopyJoints(), excludeHeadMotion));
+            () => new BodyMotionPlan(preview.Clip, hardwareProfile.CopyJoints(), excludeHeadMotion),
+            robotSpeaker,
+            audio =>
+            {
+                var samples = new float[audio.samples * audio.channels];
+                if (audio.channels != 1 || !audio.GetData(samples, 0))
+                    throw new InvalidOperationException(
+                        "Cannot read mono speech for mouth motion.");
+                return new AudioMouthPlan(samples, audio.frequency,
+                                          hardwareProfile.CopyJoints()[13]);
+            });
         panel = new SentenceControlPanel(this);
         ConfigureViews();
     }
@@ -311,6 +344,18 @@ public class EmageSentencePlayer : MonoBehaviour
                 "Stop playback and wait for the issued movement before enabling hardware. A hardware profile is required.";
             return false;
         }
+        if (value && !hardware.Enabled && robotSpeaker?.Enabled == true)
+        {
+            try
+            {
+                robotSpeaker.OpenLogin();
+            }
+            catch (Exception error)
+            {
+                status = "Cannot enable robot speaker connection: " + error.Message;
+                return false;
+            }
+        }
         Pause();
         if (!hardware.SetEnabled(value))
             return false;
@@ -329,18 +374,45 @@ public class EmageSentencePlayer : MonoBehaviour
             facial.Clear();
             ConfigureViews();
         }
-        status = hardware.Status;
+        status = value && robotSpeaker?.Enabled == true ? robotSpeaker.Status : hardware.Status;
         return true;
     }
+    public void SetRobotVolume(float value)
+    {
+        if (IsPlaying || IsPreparing || HardwareBusy || float.IsNaN(value) ||
+            float.IsInfinity(value))
+            return;
+        robotVolume = Mathf.Clamp01(value);
+        if (robotSpeaker != null)
+            robotSpeaker.Volume = robotVolume;
+    }
+
+    public void SetRobotSpeakerEnabled(bool value)
+    {
+        if (Busy || IsPlaying || IsPreparing || HardwareBusy)
+            return;
+        useRobotSpeaker = value;
+        if (robotSpeaker != null)
+            robotSpeaker.Enabled = value;
+    }
+
     public void Replay()
     {
         if (HasAudio && !Busy)
+        {
+            if (robotSpeaker != null)
+                robotSpeaker.Volume = robotVolume;
             playback.Replay();
+        }
     }
     public void Play()
     {
         if (HasAudio && !Busy)
+        {
+            if (robotSpeaker != null)
+                robotSpeaker.Volume = robotVolume;
             playback.Play();
+        }
     }
     public void Pause() => playback?.Pause();
     public void Seek(float time)
@@ -362,6 +434,7 @@ public class EmageSentencePlayer : MonoBehaviour
         generation?.Cancel();
         speechSession?.Dispose();
         playback?.Pause();
+        robotSpeaker?.Dispose();
         hardware?.SetEnabled(false);
         RestoreBackgroundSetting();
     }
@@ -379,6 +452,7 @@ public class EmageSentencePlayer : MonoBehaviour
         speechSession?.Dispose();
         playback?.Dispose();
         hardware?.Dispose();
+        robotSpeaker?.Dispose();
         RestoreBackgroundSetting();
         facial?.Dispose();
     }

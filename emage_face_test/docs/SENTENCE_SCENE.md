@@ -11,7 +11,8 @@ facial source when facial generation is enabled; **EMAGE** remains selectable.
 See [AUDIO2FACE.md](AUDIO2FACE.md) for downloaded NVIDIA models and validation.
 
 The scene is `Assets/Scenes/EmageSentence.unity`. Unity starts the installed EMAGE
-Python interpreter automatically; no terminal setup or lab connection is needed.
+Python interpreter automatically; local generation and preview need no terminal
+setup or lab connection. Physical speaker playback uses the SSH login described below.
 
 ## Controls
 
@@ -47,6 +48,16 @@ expanded panel, view titles and playback controls.
   The default is **1.00×**, using the male `am_puck` voice. The model loads for the
   first sentence and stays ready until Play mode ends. See [Kokoro speech
   integration](../../docs/kokoro_speech_motion.md) for setup and saved metadata.
+* **Enable robot output** connects body motion, speaker audio through existing
+  robot `aplay`, and automatic mouth motion together. Terminal opens if temporary
+  SSH authentication is needed; complete login before Play. **Disable robot output**
+  stops physical playback. See [robot speaker playback](../../docs/robot_speaker_playback.md)
+  for controls and timing limits.
+* **Robot volume** adjusts the next robot playback from 0% (mute) to 100%,
+  defaulting to 100%. Its slider matches the speaking-speed slider's length.
+  Set it while paused; it applies to the next Play/Replay without regenerating
+  speech or motion. Saved audio, timing and mouth/body motion are unchanged.
+  Muting affects speaker audio only.
 * **Load example** loads the verified example without rerunning the model.
   Click **Play** afterward.
 * **Play/Pause**, **Replay** and the timeline control the completed clip.
@@ -64,8 +75,9 @@ motion, the human and robot views occupy two columns.
 
 EMAGE consumes the synthesized audio, not the written sentence directly. This
 produces speech-driven gestures, rather than interpreting phrases as literal
-robot commands such as “raise your left arm.” Everything runs locally using the already downloaded model weights. Sentence
-input uses local Kokoro Puck speech; WAV input uses the selected recording directly.
+robot commands such as “raise your left arm.” Model inference runs locally using
+the downloaded weights. Sentence input uses Kokoro Puck speech; WAV input uses
+the selected recording directly. Physical output uses the lab robot connection.
 
 ## Timing and representation
 
@@ -80,14 +92,19 @@ boundary cases; decoded output is cropped to the playback duration. It is not
 stretched to a different speed. There are `ceil(duration * 30) + 1` motion states,
 including both the first and final playback timestamp.
 
-Speech, robot motion and the embedded facial video use Unity's audio DSP timeline.
+Local speech, robot preview and embedded facial video use Unity's audio DSP
+timeline. Physical speaker playback is coordinated from a remote `aplay` launch
+signal and a 0.6-second silent lead-in. That signal does not measure acoustic
+onset; device, network and servo latency remain unmeasured. See the
+[speaker timing limits](../../docs/robot_speaker_playback.md#timing-limits).
+
 The NVIDIA worker starts directly from the same prepared audio as the body
 worker. The optional legacy EMAGE facial worker waits for the body worker's
 mocap before rendering, then overlaps the remaining body processing.
 
-Both speech and motion use Unity's audio DSP timeline. Before speech starts,
-the robot smoothly transitions to the clip's initial pose within the existing
-body/arm/head speed limits. This transition is outside the speech timeline.
+Before speech starts, the robot transitions to the clip's initial pose within
+its calibrated body/arm/head speed limits. This transition is outside the speech
+timeline; physical preparation normally allows about three to four seconds.
 
 The body remapper is the same direct grid IK baseline: actual Base_C ↔ pelvis,
 Body_C ↔ Spine1, Face_C ↔ neck, named shoulders and hand tips ↔ named human
@@ -146,3 +163,6 @@ When a new clip loads, the previous facial preview is cleared before the camera
 layout changes. A clip with facial motion disabled uses two columns even if the
 previous clip included a facial video. Visibility regression artifacts are in
 `outputs/audio2face/arms_visibility_fix_20261218/`.
+
+See the [final project handoff](../../docs/project_handoff_2026-12-25.md) for the
+accepted hardware result, validation evidence and remaining work.

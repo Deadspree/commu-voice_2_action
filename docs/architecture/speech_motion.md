@@ -67,7 +67,7 @@ serialized Inspector field names and public playback commands. It coordinates:
 | --- | --- |
 | `GenerationSession` | Python process, request, logs, status polling and cancellation |
 | `KokoroSpeechSession` | Play-session ownership of the resident Puck worker, readiness, logs and teardown |
-| `SynchronizedPlayback` | Speech audio, DSP clock, initial pose transition, pause/replay/seek |
+| `SynchronizedPlayback` | Local audio or remote speaker coordination, DSP clock, pose transition, pause/replay/seek |
 | `FacialPreview` | Video preparation, current-clip readiness and RenderTexture lifetime |
 | `SentenceControlPanel` | Presentation, input controls and cached GUI styles |
 | `SentencePanelLayout` | Shared control/camera geometry for responsive layouts |
@@ -93,32 +93,44 @@ preserved and a 16 kHz copy supplies both EMAGE and Unity playback. See
 script GUIDs for compatibility. Standalone ACE catalogs, comparison playback,
 motion-prior collectors and legacy scene menu entries have been removed.
 
-## Isolated hardware joint comparison
+## Shared hardware layer and Joint Check
 
-The speech-motion scene now also supports body-only hardware playback, described
-in [body hardware playback](../body_hardware_playback.md). Shared services live in
-`Assets/CommU/Hardware/Runtime/`: `CommUHardwareProfile` owns saved calibration,
-`BodyMotionPlan` validates and converts the complete nine-channel clip, and
-`HardwareBodyPlayback` owns preparation, timed sparse HTTP commands and failure
-state. The moved `CommUJointProfile`, transport and command classes retain their
-`CommU.JointCheck` namespace and existing script GUIDs for compatibility.
+The speech-motion scene supports physical body, mouth and speaker playback.
+Shared services live in `Assets/CommU/Hardware/Runtime/`:
+
+| Class | Responsibility |
+| --- | --- |
+| `CommUHardwareProfile` / `CommUJointProfile` | Shared calibration, bounds, mappings, speed scales and connection settings |
+| `BodyMotionPlan` | Validate and convert the complete nine-channel body clip |
+| `AudioMouthPlan` | Derive bounded joint-13 motion from the original audio envelope |
+| `HardwareBodyPlayback` | Pose preparation, sparse body/mouth HTTP dispatch, deadlines and pause closure |
+| `RobotSpeakerPlayback` | Temporary WAV crop/padding/volume, SCP, SSH login, owned `aplay` and cleanup |
+| `CommUJointTransport` / `CommUJointCommands` | HTTP delivery and command serialization |
+
+The moved Joint Check classes retain their `CommU.JointCheck` namespace and
+existing script GUIDs for compatibility. See [body hardware playback](../body_hardware_playback.md)
+and [speaker playback](../robot_speaker_playback.md) for behavior and limits.
 
 Both scenes reference `Hardware/Config/Commu094.asset`, migrated exactly from
 the accepted Joint Check calibration. Runtime edits use copies. Generation and
 the 14-channel job format are unchanged; hardware mode uses body-only generation
-and sends no facial joint targets. `SynchronizedPlayback` coordinates the body
-adapter with the existing DSP clock and owns pause/seek/startup transitions.
+with facial remapping disabled. The body plan uses joints 0–8; automatic mouth
+motion is added separately on joint 13. Eyes and eyelids receive no targets from
+this path. `SynchronizedPlayback` coordinates the hardware adapters with the DSP
+clock and owns pause/seek/startup transitions.
 
 `Assets/Scenes/CommUJointCheck.unity` is opened through **CommU → Hardware → Open
-Joint Check**. Its services live under `Assets/CommU/JointCheck/`: `CommUJointProfile`
-owns hardware bounds and preview calibration, `CommUJointTransport` owns one-shot
-HTTP requests behind an injectable interface, `CommUJointCheck` owns preview and
-command state, and `CommUJointCheckPanel` owns controls. It uses an isolated clone
+Joint Check**. Its scene UI and state live under `Assets/CommU/JointCheck/`:
+`CommUJointCheck` owns preview/command state and `CommUJointCheckPanel` owns
+controls. It uses the profile, command and transport classes from the shared
+`Hardware/Runtime/` folder. It uses an isolated clone
 of the shared prefab; generation, speech playback and existing controller limits
 are unchanged.
 
-Hardware output is disabled at initialization and teardown. Only explicit Send
-or idle-off controls issue requests. Preview angles use the selected hardware ID,
+The Joint Check scene starts with hardware disabled and uses explicit Send or
+idle-off controls to issue requests. The speech scene also starts disabled;
+enabling it starts/reuses speaker login, and Play performs pose preparation and
+coordinated playback. Preview angles use the selected hardware ID,
 actual Unity transform axis and prefab direction/offset calibration. Commands
 must fit both hardware and mapped Unity limits. This exposes the existing torso
 enum/axis naming inconsistency without changing numerical framework behavior.
@@ -179,3 +191,39 @@ python scripts/validate_framework_unity.py
 It copies the small Unity project into a temporary validation project and keeps
 the working scene untouched. Runtime results are saved below
 `outputs/emage_sentence/framework_refactor_validation_20261222/`.
+
+## Physical speaker output
+
+The shared Unity hardware layer now includes `RobotSpeakerPlayback` behind
+`IRobotSpeakerPlayback` and `AudioMouthPlan`. The scene preloads a cropped, padded
+WAV through SCP, prepares the hardware pose, then gates the robot's existing
+`aplay` over SSH and starts the body/preview timeline after its silent lead-in.
+Mouth motion is generated from the audio envelope and merged with body segments;
+no facial model is involved. Authentication uses normal Terminal SSH login and a
+temporary control socket, without saving passwords or deploying a helper. The
+single Enable robot output control also starts/reuses speaker login; no separate
+speaker controls are exposed in the playback panel.
+
+Robot volume is a serialized scene setting (0–1, default 1), passed through
+`IRobotSpeakerPlayback.Volume`. The WAV encoder applies that gain only to the
+cropped temporary upload. `AudioMouthPlan` still reads the original audio, so
+volume changes do not change generated body/mouth motion or timeline length.
+The playback panel accepts changes while paused and labels them for next playback.
+
+```mermaid
+flowchart LR
+    Media[Prepared WAV and body clip] --> Sync[SynchronizedPlayback]
+    Sync --> Speaker[RobotSpeakerPlayback: crop, gain, prefix, transfer]
+    Speaker --> Aplay[Existing robot aplay over SSH]
+    Media --> Mouth[AudioMouthPlan]
+    Mouth --> Dispatch[HardwareBodyPlayback]
+    Sync --> Dispatch
+    Dispatch --> Controller[Existing HTTP robot controller]
+```
+
+See [robot speaker playback](../robot_speaker_playback.md) for lifecycle ownership,
+error handling and the limits of physical start synchronization.
+
+The [final project handoff](../project_handoff_2026-12-25.md) records the current
+accepted workflow and distinguishes user-confirmed physical behavior from
+software checks and unmeasured timing.

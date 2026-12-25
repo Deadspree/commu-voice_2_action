@@ -34,12 +34,11 @@ WAV-file input uses the selected recording directly. Previously saved jobs play
 their saved audio. The same audio DSP timeline, hardware mappings and per-joint
 speed calibration apply to the resulting body clip.
 
-Audio plays through Unity's/Mac's selected audio output. Robot-speaker work was
-stopped at the user's request: the installed controller lacks the manual's
-`PlayWavInfo`/`play_wav` interface. Its documented automatic lip sync has not been
-verified on this controller. No speaker integration or facial remapping was added.
-See the [speaker investigation](robot_speaker_investigation_2026-12-24.md) for the
-verified interfaces, timing limitations and cleanup status.
+Audio normally plays through Unity/Mac. **Enable robot output** also connects the
+speaker, plays the same prepared WAV through CommU and drives automatic mouth
+movement. Terminal opens automatically if SSH authentication is needed. See [robot speaker playback](robot_speaker_playback.md) for setup and
+physical timing limits. This uses the robot's existing `aplay`; no native
+`play_wav` support, robot helper installation, or facial remapping is required.
 
 ## Framework ownership
 

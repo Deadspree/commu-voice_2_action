@@ -16,18 +16,24 @@ example** plays a prepared Puck speech/body clip; **Generate & Play** creates a 
 clip from your sentence. See [Kokoro speech integration](docs/kokoro_speech_motion.md).
 
 The configured local model interpreters are already installed on this Mac. Unity
-uses it automatically. Controls, prerequisites and saved outputs are documented
-in [the sentence-scene guide](emage_face_test/docs/SENTENCE_SCENE.md).
+starts them automatically. For physical playback:
 
-The same scene supports **body-only real-robot playback** using **Enable robot
-output**. It shares the saved Joint Check calibration, validates clips against
-physical limits, and coordinates body commands with Unity speech playback.
-Hardware output starts disabled. See [body hardware playback](docs/body_hardware_playback.md)
-for controls, calibration, timing and offline validation.
+1. Choose **Enable robot output** to connect body motion, the speaker and automatic
+   mouth motion together. Complete SSH login in Terminal if it opens.
+2. Set **Robot volume** while paused (0–100%, default 100%). It applies to the next
+   playback without regenerating speech or motion.
+3. Choose **Load example → Play**, or enter text and choose **Generate & Play**.
 
-Speech currently plays through the Mac/Unity output. Robot-speaker integration was
-stopped after finding a mismatch between the supplied manual and the installed
-controller; see the [speaker investigation](docs/robot_speaker_investigation_2026-12-24.md).
+Hardware output starts disabled. With it disabled, speech and motion play in
+Unity using the Mac audio output. Physical playback uses shared Joint Check
+calibration, validated body commands, and the robot's existing `aplay` over
+SSH/SCP. No robot program or authorized SSH key was installed.
+
+See [the sentence-scene guide](emage_face_test/docs/SENTENCE_SCENE.md),
+[body hardware playback](docs/body_hardware_playback.md), and
+[robot speaker playback](docs/robot_speaker_playback.md) for controls, prerequisites
+and timing limits. The [final project handoff](docs/project_handoff_2026-12-25.md)
+records the accepted result, code locations, tests and remaining limitations.
 
 An isolated [Qwen3-TTS benchmark](docs/qwen_tts_benchmark.md) records local expressive
 speech generation timings and sample WAVs on this M5 Mac. Benchmarks do not connect
@@ -55,7 +61,7 @@ records the saved calibration, robot configuration, implementation decisions and
 | `emage_face_test/config/` | Model-download manifest, posture offsets and idle clip |
 | `motion_tracking/` | Existing MediaPipe-to-CommU tracking and facial mapping |
 | `simulation/unity/commu/Assets/CommU/SpeechMotion/src/` | Scene coordinator, shared rig/preview, process, playback, video and UI services |
-| `simulation/unity/commu/Assets/CommU/Hardware/` | Shared robot calibration, HTTP commands, body clip validation and dispatch |
+| `simulation/unity/commu/Assets/CommU/Hardware/` | Shared calibration, body/mouth planning, HTTP dispatch and SSH/SCP speaker playback |
 | `tests/` | Framework unit tests and optional Unity integration checks |
 
 See [the architecture guide](docs/architecture/speech_motion.md) and

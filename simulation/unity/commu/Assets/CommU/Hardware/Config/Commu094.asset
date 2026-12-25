@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: Commu094
   m_EditorClassIdentifier: Assembly-CSharp::CommU.Hardware.CommUHardwareProfile
   robotAddress: http://10.0.1.243:11920
+  sshUser: root
+  sshControlPath: ""
+  speakerStartAdjustment: 0
   joints:
   - hardwareId: 0
     jointName: Waist pitch

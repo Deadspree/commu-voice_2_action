@@ -172,6 +172,20 @@ public sealed class SentenceControlPanel
                 ? "audio2face"
                 : "emage";
         GUI.enabled = !owner.Busy && !owner.IsPreparing && !owner.HardwareBusy;
+        float volumeY = ControlsHeight - 278;
+        GUI.enabled = !owner.IsPlaying && !owner.IsPreparing && !owner.HardwareBusy;
+        GUI.Label(new Rect(20, volumeY, 180, 44),
+                  "Robot volume: " + Mathf.RoundToInt(owner.RobotVolume * 100) + "%", text);
+        float volume =
+            Mathf.Round(GUI.HorizontalSlider(new Rect(205, volumeY + 16, sliderWidth, 28),
+                                             owner.RobotVolume, 0, 1, slider, thumb) *
+                        100) /
+            100;
+        if (Mathf.Abs(volume - owner.RobotVolume) > .001f)
+            owner.SetRobotVolume(volume);
+        GUI.Label(new Rect(230 + sliderWidth, volumeY,
+                           Mathf.Max(0, Mathf.Min(150, width - sliderWidth - 250)), 44),
+                  "Next playback", text);
         float hardwareY = ControlsHeight - 222;
         GUI.enabled = owner.HardwareEnabled || (!owner.Busy && !owner.IsPlaying &&
                                                 !owner.IsPreparing && !owner.HardwareBusy);

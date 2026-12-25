@@ -18,6 +18,10 @@ public sealed class SynchronizedPlayback : IDisposable
     private readonly HardwareBodyPlayback hardware;
     private readonly Func<BodyMotionPlan> buildHardwarePlan;
     private BodyMotionPlan hardwarePlan;
+    private AudioMouthPlan mouthPlan;
+    private readonly IRobotSpeakerPlayback speaker;
+    private readonly Func<AudioClip, AudioMouthPlan> buildMouthPlan;
+    private bool UseRobotSpeaker => hardware?.Enabled == true && speaker?.Enabled == true;
     private string reportedHardwareError;
     private Coroutine transition;
     private double startDsp;
@@ -32,13 +36,17 @@ public sealed class SynchronizedPlayback : IDisposable
     public SynchronizedPlayback(MonoBehaviour host, DirectIkComparison preview,
                                 FacialPreview facial, Action<string> setStatus,
                                 HardwareBodyPlayback hardware = null,
-                                Func<BodyMotionPlan> buildHardwarePlan = null)
+                                Func<BodyMotionPlan> buildHardwarePlan = null,
+                                IRobotSpeakerPlayback speaker = null,
+                                Func<AudioClip, AudioMouthPlan> buildMouthPlan = null)
     {
         this.host = host;
         this.preview = preview;
         this.facial = facial;
         this.setStatus = setStatus;
         this.hardware = hardware;
+        this.speaker = speaker;
+        this.buildMouthPlan = buildMouthPlan;
         this.buildHardwarePlan = buildHardwarePlan;
         speech = host.gameObject.AddComponent<AudioSource>();
         speech.playOnAwake = false;
@@ -71,6 +79,16 @@ public sealed class SynchronizedPlayback : IDisposable
 
     public void Tick()
     {
+        speaker?.Tick();
+        if (UseRobotSpeaker && IsPlaying && speaker.Error != null &&
+            speaker.Error != reportedHardwareError)
+        {
+            reportedHardwareError = speaker.Error;
+            Pause();
+            hardware.SetEnabled(false);
+            setStatus(reportedHardwareError);
+            return;
+        }
         hardware?.Tick(AudioSettings.dspTime);
         if (hardware?.Error != null && hardware.Error != reportedHardwareError)
         {
@@ -85,11 +103,17 @@ public sealed class SynchronizedPlayback : IDisposable
                                preview.Duration);
         preview.SetFrame(Mathf.RoundToInt(Position * preview.Clip.hz));
         if (hardware?.Enabled == true && hardwarePlan != null)
-            preview.RobotRig.controller.ApplyExternalPose(hardwarePlan.UnityPose(Position));
+        {
+            var pose = hardwarePlan.UnityPose(Position);
+            if (UseRobotSpeaker && mouthPlan != null)
+                pose[13] = mouthPlan.UnityAngle(Position);
+            preview.RobotRig.controller.ApplyExternalPose(pose);
+        }
         facial.Synchronize(Position);
         if (Position < preview.Duration)
             return;
         speech.Stop();
+        // Let aplay drain naturally: unmeasured device latency must not truncate the last word.
         hardware?.Pause();
         facial.Pause();
         facial.Seek(Position);
@@ -116,7 +140,7 @@ public sealed class SynchronizedPlayback : IDisposable
         speech.Stop();
         speech.time = Mathf.Min(Position, Mathf.Max(0, speech.clip.length - .001f));
         startOffset = Position;
-        startDsp = AudioSettings.dspTime + .1;
+        startDsp = UseRobotSpeaker ? speaker.StartDsp : AudioSettings.dspTime + .1;
         if (hardware?.Enabled == true)
         {
             try
@@ -125,19 +149,23 @@ public sealed class SynchronizedPlayback : IDisposable
             }
             catch (Exception error)
             {
+                speaker?.Stop();
                 setStatus(error.Message);
                 return;
             }
         }
-        speech.PlayScheduled(startDsp);
+        if (!UseRobotSpeaker)
+            speech.PlayScheduled(startDsp);
         facial.Play(Position);
         IsPlaying = true;
-        setStatus("Playing speech and EMAGE motion.");
+        setStatus(UseRobotSpeaker ? "Playing through the robot speaker with body and mouth motion."
+                                  : "Playing speech and EMAGE motion.");
     }
 
     public void Pause()
     {
         CancelTransition();
+        speaker?.Stop();
         hardware?.Pause();
         if (IsPlaying)
             Position = Mathf.Clamp(startOffset + (float)(AudioSettings.dspTime - startDsp),
@@ -162,7 +190,7 @@ public sealed class SynchronizedPlayback : IDisposable
     {
         if (hardware?.Enabled == true)
         {
-            if (hardware.Busy)
+            if (hardware.Busy || speaker?.Busy == true)
             {
                 setStatus("Wait for the last issued hardware movement to finish.");
                 return;
@@ -170,6 +198,7 @@ public sealed class SynchronizedPlayback : IDisposable
             try
             {
                 hardwarePlan = buildHardwarePlan();
+                mouthPlan = UseRobotSpeaker ? buildMouthPlan(speech.clip) : null;
                 reportedHardwareError = null;
             }
             catch (Exception error)
@@ -220,11 +249,26 @@ public sealed class SynchronizedPlayback : IDisposable
         float duration = .35f;
         for (int i = 0; i < JointSpeeds.Length; i++)
             duration = Mathf.Max(duration, 1.5f * Mathf.Abs(goal[i] - start[i]) / JointSpeeds[i]);
+        if (UseRobotSpeaker)
+        {
+            setStatus("Preparing the robot speaker…");
+            yield return speaker.Prepare(speech.clip, Position);
+            if (speaker.Error != null)
+            {
+                speaker.Stop();
+                hardware.SetEnabled(false);
+                IsPreparing = false;
+                transition = null;
+                setStatus("Robot speaker: " + speaker.Error);
+                yield break;
+            }
+        }
         if (hardware?.Enabled == true)
         {
-            yield return hardware.Prepare(hardwarePlan, Position);
+            yield return hardware.Prepare(hardwarePlan, Position, mouthPlan);
             if (!hardware.Enabled)
             {
+                speaker?.Stop();
                 IsPreparing = false;
                 transition = null;
                 setStatus(hardware.Error ?? hardware.Status);
@@ -246,6 +290,20 @@ public sealed class SynchronizedPlayback : IDisposable
         preview.SetFrame(frame);
         if (hardware?.Enabled == true)
             preview.RobotRig.controller.ApplyExternalPose(goal);
+        if (UseRobotSpeaker)
+        {
+            setStatus("Starting robot speech and motion…");
+            yield return speaker.Schedule();
+            if (speaker.Error != null)
+            {
+                speaker.Stop();
+                hardware.SetEnabled(false);
+                IsPreparing = false;
+                transition = null;
+                setStatus("Robot speaker: " + speaker.Error);
+                yield break;
+            }
+        }
         IsPreparing = false;
         transition = null;
         StartTimeline();

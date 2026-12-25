@@ -178,3 +178,10 @@ speed interpolation, single/all-joint JSON, invalid targets, overlapping sends,
 idle-off and failed requests. It writes a result, Unity log and screenshot to the
 temporary directory printed by the runner. No model weights or robot connection
 are required.
+
+The body-playback harness also uses an injected fake speaker to verify audio
+preload/cancellation, shared start, automatic mouth limits and pause/seek/error
+handling. It sends no network traffic by default. Explicitly setting
+`COMMU_LIVE_SPEAKER=1` adds a real SSH/SCP/aplay audio test after the fake checks;
+body and mouth commands still use fake transport. See
+[robot speaker playback](../../docs/robot_speaker_playback.md) for authentication.

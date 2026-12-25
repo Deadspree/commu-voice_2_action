@@ -1,6 +1,16 @@
 # Robot speaker investigation — 2026-12-24
 
-## Status: stopped at the user's request
+Latest overall state: [final project handoff — 2026-12-25](project_handoff_2026-12-25.md).
+
+## Current status
+
+On 2026-12-25, the user authorized a project-side implementation using existing
+SSH/SCP and `aplay`. It is documented in
+[robot speaker playback](robot_speaker_playback.md). It installs no new robot code
+or authorized key. The stopped-work notes below describe the earlier approach;
+the native `play_wav` command is still unavailable.
+
+## Earlier status: stopped at the user's request
 
 Robot-speaker playback is **not implemented or enabled**. The user stopped this
 work after inspection showed that the installed controller lacks the manual's
@@ -74,7 +84,7 @@ A separate robot-side preloaded audio/body scheduler was considered, including
 mouth motion derived from the WAV. It was not completed, tested, or deployed.
 That would be a larger integration than calling the documented `play_wav` API.
 
-## Cleanup and robot state
+## Cleanup and robot state after the 2026-12-24 investigation
 
 - The temporary SSH connection was closed.
 - No speaker helper was uploaded, no root authorized key was installed, and no
@@ -84,10 +94,37 @@ That would be a larger integration than calling the documented `play_wav` API.
 - The helper/key installation attempt was blocked by automatic approval review
   because it would grant persistent root access. The user stopped the work rather
   than approving that deployment; there is no pending installation.
-- No audio, body-motion, mouth-motion, or torque command was sent during this
-  speaker investigation.
+- No audio, body-motion, mouth-motion, or torque command was sent during the
+  initial 2026-12-24 investigation.
 
-Any future speaker work needs a fresh implementation decision: first verify a
+At that point, future speaker work needed a fresh implementation decision: first verify a
 compatible controller's documented WAV interface, or explicitly choose a separate
-robot-side integration. No firmware update or helper installation is authorized
-by this investigation note.
+robot-side integration. The subsequent authorization covers the project-side existing-tool approach,
+not a firmware update or helper installation.
+
+## Direct manual-command test — 2026-12-25
+
+At the user's explicit request, the documented `play_wav` example was sent to
+`http://10.0.1.243:11920/post`, using the SDK's supported HTTP transport. The payload
+matched the manual's fields, including `@class: commu.message.PlayWavInfo`,
+`label: play_wav`, `wavname: test`, room `sample_room`, client 0 and commu 0; only
+its request ID was made unique.
+
+The endpoint was reachable and returned HTTP 200, but its application response
+was `commu.message.ParseResultInfo` with **`isSuccess: -1`** and message
+**`Cannot serialize command=...`**, echoing that payload. HTTP 200 therefore did
+not mean the playback instruction was accepted. The inspected handler emits this
+message when command deserialization/processing throws; this was not a successful
+playback or a reported missing-WAV error. Combined with the absent message class,
+it supports the installed-controller/manual mismatch identified above.
+
+Raw request, response and timestamp are saved locally at:
+
+```text
+outputs/emage_sentence/play_wav_manual_test_20261225/http_result.json
+```
+
+No WAV was uploaded and no file named `test.wav` was verified. This tests command
+acceptance, not audible playback. No custom robot code, key, configuration, or
+service change was installed for the test. The command may produce the robot
+controller's normal request/error log entries.

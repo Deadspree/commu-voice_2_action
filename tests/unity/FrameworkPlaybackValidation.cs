@@ -86,7 +86,13 @@ public static class FrameworkPlaybackValidation
             if (began == 0)
                 began = EditorApplication.timeSinceStartup;
             if (EditorApplication.timeSinceStartup - began > 300)
-                throw new Exception("Framework validation timeout at stage " + stage);
+            {
+                var stalled = UnityEngine.Object.FindFirstObjectByType<EmageSentencePlayer>();
+                throw new Exception(
+                    "Framework validation timeout at stage " + stage +
+                    "; status=" + stalled?.Status + "; position=" + stalled?.Position +
+                    "; playing=" + stalled?.IsPlaying + "; preparing=" + stalled?.IsPreparing);
+            }
             if (stage == 16)
             {
                 if (Running(speechPid))
@@ -108,6 +114,7 @@ public static class FrameworkPlaybackValidation
                 return;
             if (stage == 0)
             {
+                Application.runInBackground = true;
                 player.StartCoroutine(
                     player.LoadJob(Path.Combine(Root, player.uprightDemoJob), false));
                 stage = 1;

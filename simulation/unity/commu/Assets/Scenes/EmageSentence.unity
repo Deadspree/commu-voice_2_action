@@ -161,6 +161,8 @@ MonoBehaviour:
   projectRootOverride: 
   exampleJob: outputs/emage_sentence/kokoro_puck_example_20261224
   includeFace: 0
+  useRobotSpeaker: 1
+  robotVolume: 1
   armsOnly: 0
   hardwareProfile: {fileID: 11400000, guid: b0946d57c3fe4493a0a2e8d45c7c5839, type: 2}
   wordsPerMinute: 150

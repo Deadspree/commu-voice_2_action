@@ -3,9 +3,11 @@
 Open **CommU → EMAGE → Open Sentence to Motion**, then press **Play**. The scene
 starts with hardware output disabled and facial generation unchecked. Generate
 from a sentence/WAV or choose **Load example** to load the Kokoro Puck body greeting.
-Speech plays through the Mac/Unity audio device. Robot-speaker integration is
-stopped and no automatic mouth movement is sent; see the
-[speaker investigation](robot_speaker_investigation_2026-12-24.md).
+Speech plays through Mac/Unity with robot output disabled. **Enable robot output**
+also connects the speaker and adds calibrated mouth motion on joint 13. If SSH
+login is needed, Terminal opens automatically; complete login before Play. See
+[robot speaker playback](robot_speaker_playback.md) for authentication and timing
+limits. The body plan described below still contains only the nine body joints.
 
 To play on the real robot, stop other command senders, select **Enable robot
 output**, then **Play** or **Generate & Play**. Enabling output itself sends
@@ -17,8 +19,9 @@ per-joint playback speeds (45°/s torso, 90°/s arms, 30°/s head), capped by th
 calibrated hardware limits. With the saved profile, this usually allows about
 three to four seconds for preparation. Speech starts after this transition.
 
-Only hardware IDs **0–8** receive movement commands: torso, both arms and head.
-Eyes, eyelids and mouth are excluded. Hardware mode suppresses facial generation,
+In body-only mode, hardware IDs **0–8** receive movement commands: torso, both arms and head.
+Eyes, eyelids and mouth are excluded from the body plan. Speaker mode can add
+audio-driven mouth commands separately. Hardware mode suppresses facial generation,
 rendered-face loading and facial preview motion, including when loading an older
 14-channel clip. The existing facial tools remain available for preview-only use.
 

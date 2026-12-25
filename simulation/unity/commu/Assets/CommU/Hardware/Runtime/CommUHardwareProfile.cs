@@ -8,6 +8,10 @@ namespace CommU.Hardware
 public sealed class CommUHardwareProfile : ScriptableObject
 {
     public string robotAddress = "http://10.0.1.243:11920";
+    public string sshUser = "root";
+    public string sshControlPath = "";
+    [Range(-.25f, .25f)]
+    public float speakerStartAdjustment;
     public CommUJointProfile[] joints;
 
     public CommUJointProfile[] CopyJoints()
